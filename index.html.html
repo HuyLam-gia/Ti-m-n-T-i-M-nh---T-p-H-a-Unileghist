@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tạp Hóa Uni – FnB Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sidebar:#111c14;
+  --sidebar-hover:#1c2e1f;
+  --sidebar-active:#243c27;
+  --accent:#c8a84b;
+  --accent-light:#f8f0d8;
+  --accent-dark:#9a7c2e;
+  --bg:#f2f0eb;
+  --card:#ffffff;
+  --border:#e4dfd6;
+  --text:#1c1a17;
+  --text-muted:#6b6355;
+  --text-light:#9c9080;
+  --danger:#c94040;
+  --success:#2d7d4a;
+  --warning:#c97306;
+  --info:#2456b4;
+}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text)}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:220px;flex-shrink:0;background:var(--sidebar);display:flex;flex-direction:column;overflow-y:auto;transition:left .25s;z-index:200}
+.logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px}
+.logo-emoji{width:34px;height:34px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;overflow:hidden;position:relative}
+.logo-emoji img{width:100%;height:100%;object-fit:cover}
+.logo-title{font-family:'Playfair Display',serif;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;line-height:1.2}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:2px}
+.nav{padding:8px 0;flex:1}
+.nav-section{padding:12px 16px 4px;font-size:9.5px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.28)}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;color:rgba(255,255,255,.55);transition:all .15s;border-left:2px solid transparent;font-size:13px;font-weight:400}
+.nav-item:hover{background:var(--sidebar-hover);color:rgba(255,255,255,.85)}
+.nav-item.active{background:var(--sidebar-active);color:#fff;border-left-color:var(--accent);font-weight:500}
+.nav-item .ico{width:16px;text-align:center;font-size:14px;flex-shrink:0}
+.sidebar-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.sidebar-footer p{font-size:10.5px;color:rgba(255,255,255,.2)}
+
+/* Mobile */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
+.sidebar-overlay.open{display:block}
+.hamburger{display:none;align-items:center;justify-content:center;width:36px;height:36px;background:none;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:17px;color:var(--text);flex-shrink:0}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:12px 22px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:10px}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700}
+.topbar-date{font-size:11.5px;color:var(--text-muted)}
+.topbar-actions{display:flex;gap:7px;align-items:center;flex-shrink:0}
+
+/* Buttons */
+.btn{padding:7px 13px;border-radius:8px;border:none;cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;font-size:12.5px;font-weight:500;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--bg)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-ghost{background:transparent;border:none;color:var(--text-muted);padding:4px 7px;font-size:12px}
+.btn-ghost:hover{color:var(--text);background:var(--bg)}
+.btn-sm{padding:5px 10px;font-size:11.5px}
+.btn-xs{padding:3px 8px;font-size:11px}
+
+.content{flex:1;overflow-y:auto;padding:18px 22px}
+.page{display:none}
+.page.active{display:block}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+
+/* Stats */
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 16px}
+.stat-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat-value{font-size:22px;font-weight:700;font-family:'Playfair Display',serif;letter-spacing:-0.5px}
+.stat-change{font-size:11.5px;margin-top:2px;color:var(--text-muted)}
+.stat-change.up{color:var(--success)} .stat-change.down{color:var(--danger)}
+.stat-accent{border-left:3px solid var(--accent)}
+.stat-danger{border-left:3px solid var(--danger)}
+.stat-success{border-left:3px solid var(--success)}
+.stat-info{border-left:3px solid var(--info)}
+.stat-warning{border-left:3px solid var(--warning)}
+
+/* Tables */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:8px 11px;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);border-bottom:1px solid var(--border);font-weight:600;background:#faf8f5;white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#faf8f5}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:10.5px;font-weight:500}
+.badge-success{background:#d8f0e4;color:#165e30}
+.badge-danger{background:#fde8e8;color:#8f1f1f}
+.badge-warning{background:#fdf2d0;color:#7a4e08}
+.badge-info{background:#dbeafe;color:#1e40af}
+.badge-gray{background:#ede9e4;color:#5a5045}
+.badge-purple{background:#ede9ff;color:#5b21b6}
+
+/* Forms */
+.form-group{margin-bottom:13px}
+label{display:block;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:'Be Vietnam Pro',sans-serif;font-size:13px;background:var(--card);color:var(--text);outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:65px}
+.input-hint{font-size:11px;color:var(--text-muted);margin-top:3px}
+.input-computed{background:#f8f6f2;color:var(--accent-dark);font-weight:600}
+
+/* Alert */
+.alert{padding:10px 13px;border-radius:8px;font-size:12.5px;margin-bottom:14px;display:flex;align-items:flex-start;gap:9px}
+.alert-warning{background:#fef3d5;border:1px solid #f8d87a;color:#7a4e08}
+.alert-danger{background:#fde8e8;border:1px solid #f0b0b0;color:#8f1f1f}
+.alert-success{background:#d8f0e4;border:1px solid #9edbbc;color:#165e30}
+.alert-info{background:#dbeafe;border:1px solid #bfdbfe;color:#1e40af}
+
+/* Section */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.section-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700}
+.section-sub{font-size:11.5px;color:var(--text-muted);margin-top:1px}
+.mt-16{margin-top:16px} .mb-16{margin-bottom:16px} .mb-12{margin-bottom:12px}
+.text-danger{color:var(--danger)} .text-success{color:var(--success)} .text-muted{color:var(--text-muted)} .text-accent{color:var(--accent-dark)}
+.fw-600{font-weight:600}
+
+/* Progress */
+.progress-bar{height:5px;background:#e4dfd6;border-radius:3px;overflow:hidden;margin-top:3px}
+.progress-fill{height:100%;border-radius:3px;transition:width .3s}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:400;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:14px;padding:22px;width:540px;max-width:100%;max-height:92vh;overflow-y:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.grid-m2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.grid-m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+
+/* Recipe rows */
+.recipe-row{display:grid;grid-template-columns:1fr 90px 90px auto;gap:8px;align-items:center;margin-bottom:8px}
+.recipe-row-header{display:grid;grid-template-columns:1fr 90px 90px auto;gap:8px;margin-bottom:5px}
+.recipe-row-header span{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);font-weight:600}
+
+/* Cost badge */
+.cost-info{background:var(--accent-light);border:1px solid #e8d898;border-radius:8px;padding:10px 13px;margin-top:8px;font-size:12.5px}
+.cost-row{display:flex;justify-content:space-between;margin-bottom:3px}
+.cost-row:last-child{margin-bottom:0;font-weight:700;padding-top:5px;border-top:1px solid #e8d898}
+
+/* Empty */
+.empty{text-align:center;padding:36px 20px;color:var(--text-muted)}
+.empty-icon{font-size:34px;margin-bottom:8px;opacity:.5}
+.empty p{font-size:12.5px}
+
+/* Tags */
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:100px;font-size:11.5px;background:var(--accent-light);color:var(--accent-dark);font-weight:500}
+.chip-derived{background:#f0f4ff;color:#3749a8}
+
+/* Tab */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:8px 16px;font-size:12.5px;cursor:pointer;color:var(--text-muted);border-bottom:2px solid transparent;transition:all .15s;font-weight:500}
+.tab.active{color:var(--accent-dark);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--text)}
+
+/* Product card */
+.product-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all .15s}
+.product-card:hover{border-color:var(--accent);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.product-name{font-weight:600;font-size:14px;margin-bottom:3px}
+.product-price{color:var(--accent-dark);font-weight:700;font-size:15px}
+.product-cost{color:var(--text-muted);font-size:11.5px;margin-top:3px}
+.product-profit{font-size:11.5px;font-weight:600}
+
+/* Ingredient card in settings */
+.ing-row{display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid var(--border);gap:10px;transition:background .1s}
+.ing-row:last-child{border-bottom:none}
+.ing-row:hover{background:#faf8f5}
+.ing-name{flex:1;font-weight:500;font-size:13px}
+.ing-info{font-size:11.5px;color:var(--text-muted);min-width:70px}
+.ing-price-unit{font-size:12px;color:var(--accent-dark);font-weight:600;min-width:90px;text-align:right}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c8c0b0;border-radius:3px}
+
+/* Flex utils */
+.flex{display:flex} .items-center{align-items:center} .justify-between{justify-content:space-between}
+.gap-8{gap:8px} .gap-10{gap:10px} .gap-12{gap:12px}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.filter-bar input{max-width:250px}
+.filter-bar select{max-width:160px;width:auto}
+
+/* Settings tabs */
+.settings-panel{display:none}
+.settings-panel.active{display:block}
+
+@media(max-width:768px){
+  .sidebar{position:fixed;left:-225px;height:100vh}
+  .sidebar.open{left:0}
+  .hamburger{display:flex}
+  .grid-4{grid-template-columns:1fr 1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .grid-m2{grid-template-columns:1fr}
+  .content{padding:12px 14px}
+  .topbar{padding:10px 14px}
+  .topbar-date{display:none}
+  .modal{padding:16px}
+  table{font-size:11.5px}
+  td,th{padding:7px 9px}
+}
+@media(max-width:480px){
+  .grid-4{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:18px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="app">
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-emoji" id="sidebar-logo-wrap"><span id="sidebar-logo-emoji">🍜</span><img id="sidebar-logo-img" src="" alt="" style="display:none;width:34px;height:34px;object-fit:cover;border-radius:8px;position:absolute;top:0;left:0;right:0;bottom:0"></div>
+    <div>
+      <div class="logo-title" id="sidebar-name">Tạp Hóa Uni</div>
+      <div class="logo-sub" id="sidebar-sub">Quản lý F&B</div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Tổng quan</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="ico">📊</span> Dashboard</div>
+    <div class="nav-section">Kho & Hàng hóa</div>
+    <div class="nav-item" onclick="showPage('inventory',this)"><span class="ico">📦</span> Kho nguyên liệu</div>
+    <div class="nav-item" onclick="showPage('import',this)"><span class="ico">⬇️</span> Nhập kho</div>
+    <div class="nav-item" onclick="showPage('export',this)"><span class="ico">⬆️</span> Xuất kho</div>
+    <div class="nav-section">Bán hàng</div>
+    <div class="nav-item" onclick="showPage('orders',this)"><span class="ico">🧾</span> Đơn hàng</div>
+    <div class="nav-item" onclick="showPage('products',this)"><span class="ico">🍱</span> Thực đơn & Giá vốn</div>
+    <div class="nav-section">Phân tích</div>
+    <div class="nav-item" onclick="showPage('reports',this)"><span class="ico">📈</span> Báo cáo</div>
+    <div class="nav-section">Hệ thống</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span class="ico">⚙️</span> Cài đặt</div>
+  </div>
+  <div class="sidebar-footer"><p id="sidebar-footer">© 2025 Tạp Hóa Uni</p></div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div>
+        <div class="topbar-title" id="page-title">Tổng quan</div>
+        <div class="topbar-date" id="page-date"></div><span id="cloud-status" style="font-size:11px;font-weight:600;margin-left:6px;color:#c97306">● Đang kết nối...</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-outline btn-sm" onclick="exportBackup()">💾 Backup</button>
+      <button class="btn btn-primary btn-sm" id="topbar-btn" onclick="topbarAction()">+ Thêm mới</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div id="dash-alerts"></div>
+      <div class="grid-4 mb-16">
+        <div class="stat stat-accent"><div class="stat-label">Doanh thu hôm nay</div><div class="stat-value" id="d-today-rev">—</div><div class="stat-change up" id="d-today-sub"></div></div>
+        <div class="stat stat-success"><div class="stat-label">Đơn hàng hôm nay</div><div class="stat-value" id="d-today-ord">—</div><div class="stat-change" id="d-today-ord-sub"></div></div>
+        <div class="stat stat-info"><div class="stat-label">Doanh thu tháng này</div><div class="stat-value" id="d-month-rev">—</div><div class="stat-change" id="d-month-sub"></div></div>
+        <div class="stat stat-danger"><div class="stat-label">Sắp hết hàng</div><div class="stat-value" id="d-lowstock">—</div><div class="stat-change down" id="d-low-sub"></div></div>
+      </div>
+      <div class="grid-2 mb-16">
+        <div class="card">
+          <div class="section-header"><div><div class="section-title">Doanh thu 7 ngày</div><div class="section-sub">VNĐ</div></div></div>
+          <div style="position:relative;height:180px"><canvas id="chart-revenue"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="section-header"><div><div class="section-title">Món bán chạy</div><div class="section-sub">Tháng này</div></div></div>
+          <div style="position:relative;height:180px"><canvas id="chart-bestseller"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title mb-12">Đơn hàng gần đây</div>
+          <div class="table-wrap"><table><thead><tr><th>Khách</th><th>Ngày</th><th>Giá trị</th><th>TT</th></tr></thead><tbody id="dash-orders"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-12">Tồn kho cảnh báo</div>
+          <div id="dash-stock-alerts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVENTORY -->
+    <div class="page" id="page-inventory">
+      <div class="filter-bar">
+        <input type="text" id="inv-search" placeholder="🔍 Tìm nguyên liệu..." oninput="renderInventory()">
+        <select id="inv-cat" onchange="renderInventory()">
+          <option value="">Tất cả danh mục</option>
+        </select>
+        <select id="inv-type" onchange="renderInventory()">
+          <option value="">Tất cả loại</option>
+          <option value="raw">Nguyên liệu thô</option>
+          <option value="derived">Chế phẩm</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openIngModal()">+ Thêm nguyên liệu</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tên nguyên liệu</th><th>Loại</th><th>Danh mục</th><th>Đơn vị</th><th>Tồn kho</th><th>Tối thiểu</th><th>Đơn giá/đvt</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPORT -->
+    <div class="page" id="page-import">
+      <div class="grid-3 mb-16">
+        <div class="stat stat-info"><div class="stat-label">Tổng nhập tháng này</div><div class="stat-value" id="imp-month-val">—</div><div class="stat-change text-muted" id="imp-month-sub"></div></div>
+        <div class="stat stat-success"><div class="stat-label">Số phiếu nhập</div><div class="stat-value" id="imp-count">—</div><div class="stat-change text-muted">phiếu tháng này</div></div>
+        <div class="stat stat-accent"><div class="stat-label">Tổng nhập từ đầu</div><div class="stat-value" id="imp-total">—</div></div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="imp-search" placeholder="🔍 Tìm nguyên liệu..." oninput="renderImports()">
+        <input type="month" id="imp-month-filter" onchange="renderImports()" style="max-width:150px">
+        <button class="btn btn-primary btn-sm" onclick="openImportModal()">+ Tạo phiếu nhập</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ngày nhập</th><th>Nguyên liệu</th><th>SL nhập</th><th>Đvt</th><th>Tổng tiền nhập</th><th>Giá nhập/đvt</th><th>Nhà cung cấp</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody id="imp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="page" id="page-export">
+      <div class="filter-bar">
+        <input type="text" id="exp-search" placeholder="🔍 Tìm nguyên liệu..." oninput="renderExports()">
+        <input type="month" id="exp-month-filter" onchange="renderExports()" style="max-width:150px">
+        <button class="btn btn-primary btn-sm" onclick="openExportModal()">+ Tạo phiếu xuất</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ngày xuất</th><th>Nguyên liệu</th><th>Số lượng</th><th>Đvt</th><th>Đơn giá</th><th>Thành tiền</th><th>Lý do</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody id="exp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="page" id="page-orders">
+      <div class="grid-4 mb-16">
+        <div class="stat stat-accent"><div class="stat-label">Hôm nay</div><div class="stat-value" id="ord-today">—</div><div class="stat-change">đơn hàng</div></div>
+        <div class="stat stat-success"><div class="stat-label">Doanh thu hôm nay</div><div class="stat-value" id="ord-today-rev">—</div></div>
+        <div class="stat stat-info"><div class="stat-label">Tháng này</div><div class="stat-value" id="ord-month-rev">—</div></div>
+        <div class="stat stat-warning"><div class="stat-label">Đơn đang xử lý</div><div class="stat-value" id="ord-pending">—</div></div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="ord-search" placeholder="🔍 Tìm tên khách..." oninput="renderOrders()">
+        <select id="ord-status-filter" onchange="renderOrders()">
+          <option value="">Tất cả trạng thái</option>
+          <option>Đã thanh toán</option>
+          <option>Đang xử lý</option>
+          <option>Đã huỷ</option>
+        </select>
+        <input type="date" id="ord-date-filter" onchange="renderOrders()">
+        <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Tạo đơn hàng</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ngày</th><th>Khách hàng</th><th>Món order</th><th>Tổng tiền</th><th>Ship</th><th>Giảm giá</th><th>Thanh toán</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody id="ord-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="filter-bar">
+        <input type="text" id="prod-search" placeholder="🔍 Tìm món..." oninput="renderProducts()">
+        <select id="prod-cat-filter" onchange="renderProducts()">
+          <option value="">Tất cả danh mục</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Thêm món mới</button>
+      </div>
+      <div id="products-grid" class="grid-3"></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="grid-4 mb-16">
+        <div class="stat stat-accent"><div class="stat-label">Tổng doanh thu</div><div class="stat-value" id="rep-total-rev">—</div></div>
+        <div class="stat stat-success"><div class="stat-label">Tổng đơn hàng</div><div class="stat-value" id="rep-total-ord">—</div></div>
+        <div class="stat stat-info"><div class="stat-label">Tổng nhập kho</div><div class="stat-value" id="rep-total-imp">—</div></div>
+        <div class="stat stat-warning"><div class="stat-label">Chi nhập kho (tháng)</div><div class="stat-value" id="rep-month-imp">—</div></div>
+      </div>
+      <div class="grid-2 mb-16">
+        <div class="card"><div class="section-title mb-12">Doanh thu theo tuần</div><div style="height:200px;position:relative"><canvas id="chart-weekly"></canvas></div></div>
+        <div class="card"><div class="section-title mb-12">Doanh thu theo tháng</div><div style="height:200px;position:relative"><canvas id="chart-monthly"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="section-title mb-12">Phân tích đơn hàng theo ngày</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ngày</th><th>Số đơn</th><th>Doanh thu</th><th>TB/đơn</th></tr></thead>
+            <tbody id="rep-daily"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="tabs">
+        <div class="tab active" onclick="showSettingsTab('store',this)">🏪 Quán</div>
+        <div class="tab" onclick="showSettingsTab('ingredients',this)">📦 Nguyên liệu</div>
+        <div class="tab" onclick="showSettingsTab('products',this)">🍱 Thực đơn</div>
+        <div class="tab" onclick="showSettingsTab('appearance',this)">🎨 Giao diện</div>
+        <div class="tab" onclick="showSettingsTab('data',this)">💾 Dữ liệu</div>
+      </div>
+
+      <div class="settings-panel active" id="set-store">
+        <div class="card">
+          <div class="section-title mb-16">Thông tin quán</div>
+          <div class="grid-m2">
+            <div class="form-group"><label>Tên quán</label><input type="text" id="set-name" placeholder="Tạp Hóa Uni" oninput="previewStore()"></div>
+            <div class="form-group"><label>Tagline / Mô tả</label><input type="text" id="set-sub" placeholder="Trứng ngâm siêu ngon" oninput="previewStore()"></div>
+          </div>
+          <div class="form-group">
+            <label>Logo quán</label>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px dashed var(--border);border-radius:8px;padding:9px 13px;font-size:12.5px;color:var(--text-muted);text-transform:none;letter-spacing:0;font-weight:400;flex-shrink:0">
+                🖼 Tải logo lên
+                <input type="file" accept="image/*" onchange="uploadLogo(this)" style="display:none">
+              </label>
+              <div id="logo-thumb-wrap" style="width:50px;height:50px;border-radius:8px;overflow:hidden;border:1px solid var(--border);flex-shrink:0;display:none">
+                <img id="logo-thumb" src="" style="width:100%;height:100%;object-fit:cover">
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="removeLogo()">✕ Xoá logo</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:5px">⚠️ Nếu logo đang bị to, bấm "Xoá logo" để reset</div>
+          </div>
+          <div style="background:var(--sidebar);border-radius:10px;padding:14px;display:flex;align-items:center;gap:10px;margin-top:4px">
+            <div style="width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;overflow:hidden;flex-shrink:0" id="preview-logo">🍜</div>
+            <div>
+              <div style="font-family:'Playfair Display',serif;color:#fff;font-size:14px" id="preview-name">Tạp Hóa Uni</div>
+              <div style="color:rgba(255,255,255,.38);font-size:10px;margin-top:1px" id="preview-sub">Quản lý F&B</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;text-align:right">
+            <button class="btn btn-primary" onclick="saveStoreSettings()">✓ Lưu thông tin quán</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="set-ingredients">
+        <div class="card mb-16">
+          <div class="section-header">
+            <div><div class="section-title">Danh sách nguyên liệu</div><div class="section-sub">Thêm, sửa, xóa nguyên liệu và chế phẩm</div></div>
+            <button class="btn btn-primary btn-sm" onclick="openIngModal()">+ Thêm nguyên liệu</button>
+          </div>
+          <div class="filter-bar" style="margin-bottom:10px">
+            <input type="text" id="set-ing-search" placeholder="🔍 Tìm..." oninput="renderSettingsIngredients()" style="max-width:220px">
+            <select id="set-ing-cat" onchange="renderSettingsIngredients()" style="max-width:160px">
+              <option value="">Tất cả danh mục</option>
+            </select>
+          </div>
+          <div id="set-ing-list"></div>
+        </div>
+        <div class="card">
+          <div class="section-header">
+            <div><div class="section-title">Quản lý danh mục nguyên liệu</div></div>
+            <button class="btn btn-outline btn-sm" onclick="openCatModal('ing')">+ Thêm danh mục</button>
+          </div>
+          <div id="ing-cat-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="set-products">
+        <div class="card">
+          <div class="section-header">
+            <div><div class="section-title">Quản lý thực đơn</div><div class="section-sub">Thêm, sửa, xóa món & công thức nguyên liệu</div></div>
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Thêm món mới</button>
+          </div>
+          <div id="set-prod-list"></div>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="set-appearance">
+        <div class="card">
+          <div class="section-title mb-16">Màu sắc & Giao diện</div>
+          <div class="grid-m2">
+            <div>
+              <label>Màu nhấn (Accent)</label>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px" id="accent-presets"></div>
+              <input type="color" id="set-accent" oninput="applyAccent(this.value)" style="height:36px;width:60px;padding:3px">
+            </div>
+            <div>
+              <label>Màu Sidebar</label>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px" id="sidebar-presets"></div>
+              <input type="color" id="set-sidebar" oninput="applySidebar(this.value)" style="height:36px;width:60px;padding:3px">
+            </div>
+          </div>
+          <div style="margin-top:14px;text-align:right">
+            <button class="btn btn-primary" onclick="saveAppearance()">✓ Lưu giao diện</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="set-data">
+        <div class="card">
+          <div class="section-title mb-16">Quản lý dữ liệu</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+              <div><div style="font-weight:500;font-size:13px">Xuất backup JSON</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">Tải toàn bộ dữ liệu về máy</div></div>
+              <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇ Xuất</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border)">
+              <div><div style="font-weight:500;font-size:13px">Nhập backup JSON</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">Khôi phục từ file backup</div></div>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer">⬆ Nhập<input type="file" accept=".json" onchange="importBackup(this)" style="display:none"></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fde8e8;border-radius:8px;border:1px solid #f0b0b0">
+              <div><div style="font-weight:500;font-size:13px;color:var(--danger)">Xoá toàn bộ dữ liệu</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">Không thể hoàn tác</div></div>
+              <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 Xoá</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /main -->
+
+<!-- ========== MODALS ========== -->
+
+<!-- Modal: Thêm/Sửa Nguyên Liệu -->
+<div class="modal-overlay" id="modal-ing">
+  <div class="modal">
+    <div class="modal-title" id="ing-modal-title">📦 Thêm nguyên liệu</div>
+    <input type="hidden" id="ing-edit-id">
+    <div class="grid-m2">
+      <div class="form-group"><label>Tên nguyên liệu *</label><input type="text" id="ing-name" placeholder="VD: Nước tương"></div>
+      <div class="form-group"><label>Mã vật tư</label><input type="text" id="ing-mavt" placeholder="VD: NTuong"></div>
+    </div>
+    <div class="grid-m3">
+      <div class="form-group"><label>Loại *</label>
+        <select id="ing-type" onchange="toggleDerivedSection()">
+          <option value="raw">Nguyên liệu thô</option>
+          <option value="derived">Chế phẩm (tự sản xuất)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Đơn vị *</label>
+        <select id="ing-unit"><option>ml</option><option>g</option><option>kg</option><option>trái</option><option>cái</option><option>gói</option><option>chai</option><option>hộp</option><option>kg</option></select>
+      </div>
+      <div class="form-group"><label>Danh mục</label>
+        <select id="ing-cat-sel"></select>
+      </div>
+    </div>
+    <div class="grid-m3">
+      <div class="form-group"><label>Tồn kho hiện tại</label><input type="number" id="ing-qty" placeholder="0" min="0" step="0.01"></div>
+      <div class="form-group"><label>Tồn kho tối thiểu</label><input type="number" id="ing-min" placeholder="0" min="0" step="0.01"></div>
+      <div class="form-group" id="ing-price-group"><label>Giá nhập/đvt (đ)</label><input type="number" id="ing-unitprice" placeholder="0" min="0" step="0.01"><div class="input-hint">Nhập thủ công hoặc để phiếu nhập tự tính</div></div>
+    </div>
+    <!-- Derived section -->
+    <div id="derived-section" style="display:none">
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:4px">
+        <div class="section-header" style="margin-bottom:10px">
+          <div><div class="section-title" style="font-size:14px">Công thức chế biến</div><div class="section-sub">Nguyên liệu dùng để tạo ra chế phẩm này</div></div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addDerivedRecipeRow()">+ Thêm NL</button>
+        </div>
+        <div id="derived-recipe-rows"></div>
+        <div class="grid-m2" style="margin-top:10px">
+          <div class="form-group"><label>Batch yield (SL tạo ra)</label><input type="number" id="ing-yield" placeholder="7500" min="1" step="1" oninput="calcDerivedCost()"></div>
+          <div class="form-group"><label>Chi phí khác (đ)</label><input type="number" id="ing-othercost" placeholder="0" min="0" step="100" oninput="calcDerivedCost()"></div>
+        </div>
+        <div class="cost-info" id="derived-cost-preview" style="display:none"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-ing')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveIngredient()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nhập kho -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <div class="modal-title">⬇ Tạo phiếu nhập kho</div>
+    <input type="hidden" id="imp-edit-id">
+    <div class="grid-m2">
+      <div class="form-group">
+        <label>Nguyên liệu *</label>
+        <select id="imp-ing" onchange="onImportIngChange()">
+          <option value="">-- Chọn nguyên liệu --</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Ngày nhập *</label><input type="date" id="imp-date"></div>
+    </div>
+    <div class="grid-m3">
+      <div class="form-group">
+        <label>Số lượng nhập *</label>
+        <input type="number" id="imp-qty" placeholder="10850" min="0.01" step="0.01" oninput="calcImportUnitPrice()">
+        <div class="input-hint" id="imp-unit-hint">Nhập số lượng theo đơn vị của nguyên liệu</div>
+      </div>
+      <div class="form-group">
+        <label>Tổng tiền nhập (đ) *</label>
+        <input type="number" id="imp-total-price" placeholder="387500" min="0" step="1" oninput="calcImportUnitPrice()">
+        <div class="input-hint">Tổng số tiền bỏ ra để mua lô này</div>
+      </div>
+      <div class="form-group">
+        <label>Giá nhập/đvt (tự tính)</label>
+        <input type="text" id="imp-unit-price-display" class="input-computed" readonly placeholder="—">
+        <div class="input-hint">= Tổng tiền ÷ Số lượng</div>
+      </div>
+    </div>
+    <div class="grid-m2">
+      <div class="form-group"><label>Nhà cung cấp</label><input type="text" id="imp-supplier" placeholder="Tên nhà cung cấp"></div>
+      <div class="form-group"><label>Ghi chú</label><input type="text" id="imp-note" placeholder="Tuỳ chọn"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-import')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveImport()">💾 Lưu phiếu nhập</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Xuất kho -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal">
+    <div class="modal-title">⬆ Tạo phiếu xuất kho</div>
+    <input type="hidden" id="exp-edit-id">
+    <div class="grid-m2">
+      <div class="form-group">
+        <label>Nguyên liệu *</label>
+        <select id="exp-ing" onchange="onExportIngChange()">
+          <option value="">-- Chọn nguyên liệu --</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Ngày xuất *</label><input type="date" id="exp-date"></div>
+    </div>
+    <div class="grid-m3">
+      <div class="form-group">
+        <label>Số lượng xuất *</label>
+        <input type="number" id="exp-qty" placeholder="0" min="0.01" step="0.01" oninput="calcExportCost()">
+        <div class="input-hint" id="exp-unit-hint">—</div>
+      </div>
+      <div class="form-group">
+        <label>Đơn giá hiện tại</label>
+        <input type="text" id="exp-unit-price-display" class="input-computed" readonly placeholder="—">
+      </div>
+      <div class="form-group">
+        <label>Thành tiền</label>
+        <input type="text" id="exp-total-display" class="input-computed" readonly placeholder="—">
+      </div>
+    </div>
+    <div class="grid-m2">
+      <div class="form-group"><label>Lý do xuất *</label>
+        <select id="exp-reason">
+          <option>Sử dụng chế biến</option>
+          <option>Hỏng / hết hạn</option>
+          <option>Điều chuyển</option>
+          <option>Sản xuất chế phẩm</option>
+          <option>Khác</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Ghi chú</label><input type="text" id="exp-note" placeholder="Tuỳ chọn"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-export')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveExport()">💾 Lưu phiếu xuất</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Tạo đơn hàng -->
+<div class="modal-overlay" id="modal-order">
+  <div class="modal" style="width:600px">
+    <div class="modal-title">🧾 Tạo đơn hàng mới</div>
+    <input type="hidden" id="ord-edit-id">
+    <div class="grid-m2">
+      <div class="form-group"><label>Tên khách hàng</label><input type="text" id="ord-customer" placeholder="Tên khách"></div>
+      <div class="form-group"><label>Ngày đặt *</label><input type="date" id="ord-date"></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label style="margin-bottom:0">Danh sách món *</label>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addOrderItem()">+ Thêm món</button>
+      </div>
+      <div id="order-items-list"></div>
+    </div>
+    <div class="grid-m3">
+      <div class="form-group"><label>Phí ship (đ)</label><input type="number" id="ord-ship" placeholder="0" min="0" oninput="calcOrderTotal()"></div>
+      <div class="form-group"><label>Giảm giá (đ)</label><input type="number" id="ord-discount" placeholder="0" min="0" oninput="calcOrderTotal()"></div>
+      <div class="form-group"><label>Trạng thái</label>
+        <select id="ord-status">
+          <option>Đã thanh toán</option>
+          <option>Đang xử lý</option>
+          <option>Đã huỷ</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Ghi chú</label><input type="text" id="ord-note" placeholder="VD: Giao trước 14h, COD..."></div>
+    <div class="cost-info">
+      <div class="cost-row"><span>Tổng món:</span><span id="ord-subtotal">0đ</span></div>
+      <div class="cost-row"><span>Phí ship:</span><span id="ord-ship-show">0đ</span></div>
+      <div class="cost-row"><span>Giảm giá:</span><span id="ord-discount-show">0đ</span></div>
+      <div class="cost-row"><span>Khách thanh toán:</span><span id="ord-final" style="color:var(--accent-dark);font-size:15px">0đ</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-order')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveOrder()">✓ Xác nhận đơn</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Thêm/Sửa món -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal" style="width:600px">
+    <div class="modal-title" id="prod-modal-title">🍱 Thêm món mới</div>
+    <input type="hidden" id="prod-edit-id">
+    <div class="grid-m2">
+      <div class="form-group"><label>Tên món *</label><input type="text" id="prod-name" placeholder="VD: Trứng gà S"></div>
+      <div class="form-group"><label>Giá bán (đ) *</label><input type="number" id="prod-price" placeholder="50000" min="0" oninput="calcProductCost()"></div>
+    </div>
+    <div class="form-group"><label>Danh mục</label>
+      <select id="prod-cat-sel"></select>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label style="margin-bottom:0">Công thức nguyên liệu (tùy chọn)</label>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addProductIngRow()">+ Thêm NL</button>
+      </div>
+      <div class="recipe-row-header" style="padding:0 0 4px">
+        <span>Nguyên liệu</span><span style="text-align:right">Định lượng</span><span style="text-align:right">Thành tiền</span><span></span>
+      </div>
+      <div id="prod-recipe-rows"></div>
+    </div>
+    <div class="cost-info" id="prod-cost-preview">
+      <div class="cost-row"><span>Giá vốn:</span><span id="pc-cost">—</span></div>
+      <div class="cost-row"><span>Giá bán:</span><span id="pc-price">—</span></div>
+      <div class="cost-row"><span>Lợi nhuận:</span><span id="pc-profit">—</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-product')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveProduct()">💾 Lưu món</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Thêm danh mục -->
+<div class="modal-overlay" id="modal-cat">
+  <div class="modal" style="width:360px">
+    <div class="modal-title" id="cat-modal-title">➕ Thêm danh mục</div>
+    <input type="hidden" id="cat-type-hidden">
+    <div class="form-group"><label>Tên danh mục</label><input type="text" id="cat-name" placeholder="VD: Gia vị & Nước sốt"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-cat')">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveCat()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ SUPABASE CLOUD SYNC ══
+const _SUPA_URL = 'https://repabxuonmbsmiozprhv.supabase.co';
+const _SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlcGFieHVvbm1ic21pb3pwcmh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTczNjMsImV4cCI6MjA5NDE5MzM2M30.3GBkHyw5X8QPZ0n5vydrm73TLbAAccL3dmnEalGg1ZA';
+let _sb = null;
+try { _sb = supabase.createClient(_SUPA_URL, _SUPA_KEY); } catch(e) { console.warn('Supabase init failed', e); }
+
+async function _syncCloud(key, value) {
+  if (!_sb) return;
+  try { await _sb.from('app_data').upsert({key, value, updated_at: new Date().toISOString()}); }
+  catch(e) { console.warn('Sync error:', e); }
+}
+
+async function _loadCloud() {
+  if (!_sb) return false;
+  try {
+    const {data, error} = await _sb.from('app_data').select('*');
+    if (error || !data || !data.length) return false;
+    const m = Object.fromEntries(data.map(r => [r.key, r.value]));
+    // Inject into localStorage so existing code reads it
+    if (m.ings)     localStorage.setItem('uni_ing',      JSON.stringify(m.ings));
+    if (m.imps)     localStorage.setItem('uni_imports',  JSON.stringify(m.imps));
+    if (m.exps)     localStorage.setItem('uni_exports',  JSON.stringify(m.exps));
+    if (m.prods)    localStorage.setItem('uni_products', JSON.stringify(m.prods));
+    if (m.ords)     localStorage.setItem('uni_orders',   JSON.stringify(m.ords));
+    if (m.ingCats)  localStorage.setItem('uni_ingCats',  JSON.stringify(m.ingCats));
+    if (m.prodCats) localStorage.setItem('uni_prodCats', JSON.stringify(m.prodCats));
+    if (m.ids)      localStorage.setItem('uni_nextIds',  JSON.stringify(m.ids));
+    if (m.cfg)      localStorage.setItem('uni_settings', JSON.stringify(m.cfg));
+    return true;
+  } catch(e) { console.warn('Cloud load error:', e); return false; }
+}
+
+function _pushAll() {
+  try {
+    const g = k => { try { const v = localStorage.getItem('uni_'+k); return v ? JSON.parse(v) : null; } catch(e) { return null; } };
+    const pairs = [['ings','ing'],['imps','imports'],['exps','exports'],['prods','products'],['ords','orders'],['ingCats','ingCats'],['prodCats','prodCats'],['ids','nextIds'],['cfg','settings']];
+    pairs.forEach(([ck, lk]) => { const v = g(lk); if(v) _syncCloud(ck, v); });
+  } catch(e) {}
+}
+
+// Override saveAll after it's defined — set flag to push
+window._pendingCloudPush = false;
+</script>
+<script>
+// ==========================================
+//  STORAGE
+// ==========================================
+const DB = {
+  save(k,v){try{localStorage.setItem('uni_'+k,JSON.stringify(v))}catch(e){}},
+  load(k,d){try{const v=localStorage.getItem('uni_'+k);return v!==null?JSON.parse(v):d}catch(e){return d}},
+  rm(k){try{localStorage.removeItem('uni_'+k)}catch(e){}},
+  clear(){['ing','imports','exports','products','orders','settings','nextIds','ingCats','prodCats'].forEach(k=>DB.rm(k))}
+};
+
+// ==========================================
+//  DEFAULT DATA — dữ liệu thực tế từ Excel
+// ==========================================
+const DEFAULT_ING_CATS = ['Gia vị & Nước sốt','Rau củ gia vị','Trứng & Thịt','Đồ uống','Topping & Phụ kiện','Bao bì & Đóng gói','Chế phẩm'];
+const DEFAULT_PROD_CATS = ['Trứng ngâm','Cá Hồi','Combo & Mix','Topping thêm','Đồ uống'];
+
+const DEFAULT_INGREDIENTS = [
+  {id:1,maVT:'NTuong',name:'Nước tương',unit:'ml',qty:10600,min:3000,unitPrice:35.71,cat:'Gia vị & Nước sốt',type:'raw'},
+  {id:2,maVT:'MOng',name:'Mật ong',unit:'ml',qty:500,min:200,unitPrice:260,cat:'Gia vị & Nước sốt',type:'raw'},
+  {id:3,maVT:'Duong',name:'Đường',unit:'g',qty:1000,min:300,unitPrice:27,cat:'Gia vị & Nước sốt',type:'raw'},
+  {id:4,maVT:'Toi',name:'Tỏi',unit:'g',qty:980,min:300,unitPrice:40,cat:'Rau củ gia vị',type:'raw'},
+  {id:5,maVT:'Htim',name:'Hành tím',unit:'g',qty:980,min:300,unitPrice:40,cat:'Rau củ gia vị',type:'raw'},
+  {id:6,maVT:'HTay',name:'Hành tây',unit:'g',qty:1945,min:500,unitPrice:17.5,cat:'Rau củ gia vị',type:'raw'},
+  {id:7,maVT:'Ot',name:'Ớt sừng',unit:'g',qty:987,min:200,unitPrice:70,cat:'Rau củ gia vị',type:'raw'},
+  {id:8,maVT:'HBaro',name:'Hành baro',unit:'g',qty:1105,min:200,unitPrice:71.11,cat:'Rau củ gia vị',type:'raw'},
+  {id:9,maVT:'Mrang',name:'Mè rang',unit:'g',qty:93,min:50,unitPrice:200,cat:'Gia vị & Nước sốt',type:'raw'},
+  {id:10,maVT:'Trcut',name:'Trứng cút',unit:'trái',qty:112,min:50,unitPrice:480,cat:'Trứng & Thịt',type:'raw'},
+  {id:11,maVT:'Trga',name:'Trứng gà',unit:'trái',qty:27,min:20,unitPrice:2125,cat:'Trứng & Thịt',type:'raw'},
+  {id:12,maVT:'Ca',name:'Cá Hồi',unit:'g',qty:358,min:200,unitPrice:642.72,cat:'Trứng & Thịt',type:'raw'},
+  {id:13,maVT:'Tom',name:'Tôm',unit:'g',qty:0,min:200,unitPrice:0,cat:'Trứng & Thịt',type:'raw'},
+  {id:14,maVT:'Nsam',name:'Nước Sâm',unit:'ml',qty:2100,min:500,unitPrice:18,cat:'Đồ uống',type:'raw'},
+  {id:15,maVT:'Rong',name:'Rong biển',unit:'gói',qty:58,min:20,unitPrice:6000,cat:'Topping & Phụ kiện',type:'raw'},
+  {id:16,maVT:'Wasabi',name:'Mù tạt wasabi',unit:'gói',qty:481,min:50,unitPrice:1040,cat:'Topping & Phụ kiện',type:'raw'},
+  {id:17,maVT:'Tem',name:'Tem',unit:'cái',qty:418,min:100,unitPrice:238.1,cat:'Bao bì & Đóng gói',type:'raw'},
+  {id:18,maVT:'Bao',name:'Bao bì',unit:'kg',qty:417,min:100,unitPrice:1686,cat:'Bao bì & Đóng gói',type:'raw'},
+  {id:19,maVT:'Hop5',name:'Hộp 500',unit:'cái',qty:180,min:50,unitPrice:2970,cat:'Bao bì & Đóng gói',type:'raw'},
+  {id:20,maVT:'Hop7',name:'Hộp 750',unit:'cái',qty:75,min:30,unitPrice:4090,cat:'Bao bì & Đóng gói',type:'raw'},
+  {id:21,maVT:'Chai',name:'Chai nước 300',unit:'chai',qty:75,min:20,unitPrice:1590,cat:'Bao bì & Đóng gói',type:'raw'},
+  // Chế phẩm: Tương ngâm
+  {id:22,maVT:'Tngam',name:'Tương ngâm',unit:'ml',qty:7500,min:1000,unitPrice:30.02,cat:'Chế phẩm',type:'derived',
+    recipe:[{ingId:1,qty:3500},{ingId:2,qty:200},{ingId:3,qty:560},{ingId:4,qty:300},{ingId:5,qty:400}],
+    batchYield:7500,otherCost:5000}
+];
+
+const DEFAULT_PRODUCTS = [
+  {id:1,name:'Trứng gà S',cat:'Trứng ngâm',price:50000,recipe:[
+    {ingId:22,qty:350},{ingId:6,qty:25},{ingId:7,qty:3},{ingId:8,qty:5},{ingId:9,qty:2},{ingId:11,qty:5},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:20,qty:1}
+  ]},
+  {id:2,name:'Trứng gà M',cat:'Trứng ngâm',price:90000,recipe:[
+    {ingId:22,qty:700},{ingId:6,qty:50},{ingId:7,qty:6},{ingId:8,qty:10},{ingId:9,qty:4},{ingId:11,qty:10},{ingId:17,qty:2},{ingId:18,qty:2},{ingId:20,qty:2}
+  ]},
+  {id:3,name:'Trứng cút S',cat:'Trứng ngâm',price:50000,recipe:[
+    {ingId:22,qty:350},{ingId:6,qty:25},{ingId:7,qty:3},{ingId:8,qty:5},{ingId:9,qty:2},{ingId:10,qty:20},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:19,qty:1}
+  ]},
+  {id:4,name:'Trứng cút M',cat:'Trứng ngâm',price:90000,recipe:[
+    {ingId:22,qty:700},{ingId:6,qty:50},{ingId:7,qty:6},{ingId:8,qty:10},{ingId:9,qty:4},{ingId:10,qty:40},{ingId:17,qty:2},{ingId:18,qty:2},{ingId:19,qty:2}
+  ]},
+  {id:5,name:'Cá hồi S',cat:'Cá Hồi',price:185000,recipe:[
+    {ingId:22,qty:350},{ingId:6,qty:25},{ingId:7,qty:3},{ingId:8,qty:5},{ingId:9,qty:2},{ingId:12,qty:80},{ingId:15,qty:1},{ingId:16,qty:1},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:20,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:6,name:'Cá hồi M',cat:'Cá Hồi',price:349000,recipe:[
+    {ingId:22,qty:700},{ingId:6,qty:50},{ingId:7,qty:6},{ingId:8,qty:10},{ingId:9,qty:4},{ingId:12,qty:160},{ingId:15,qty:1},{ingId:16,qty:1},{ingId:17,qty:2},{ingId:18,qty:2},{ingId:20,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:7,name:'Cá hồi L',cat:'Cá Hồi',price:549000,recipe:[
+    {ingId:22,qty:1050},{ingId:6,qty:75},{ingId:7,qty:9},{ingId:8,qty:15},{ingId:9,qty:6},{ingId:12,qty:240},{ingId:15,qty:1},{ingId:16,qty:2},{ingId:17,qty:2},{ingId:18,qty:2},{ingId:20,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:8,name:'Mix 3 gà + 14 cút',cat:'Combo & Mix',price:65000,recipe:[
+    {ingId:22,qty:525},{ingId:6,qty:40},{ingId:7,qty:5},{ingId:8,qty:8},{ingId:9,qty:3},{ingId:11,qty:3},{ingId:10,qty:14},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:20,qty:1}
+  ]},
+  {id:9,name:'Mix 80g cá hồi + 2 gà',cat:'Combo & Mix',price:119000,recipe:[
+    {ingId:22,qty:525},{ingId:6,qty:40},{ingId:7,qty:5},{ingId:8,qty:8},{ingId:9,qty:3},{ingId:12,qty:80},{ingId:11,qty:2},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:20,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:10,name:'Mix 80g cá hồi + 10 cút',cat:'Combo & Mix',price:129000,recipe:[
+    {ingId:22,qty:525},{ingId:6,qty:40},{ingId:7,qty:5},{ingId:8,qty:8},{ingId:9,qty:3},{ingId:12,qty:80},{ingId:10,qty:10},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:20,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:11,name:'Combo 20 cút + rong + sâm',cat:'Combo & Mix',price:65000,recipe:[
+    {ingId:22,qty:525},{ingId:6,qty:40},{ingId:10,qty:20},{ingId:15,qty:1},{ingId:14,qty:300},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:19,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:12,name:'Combo 5 gà + rong + sâm',cat:'Combo & Mix',price:65000,recipe:[
+    {ingId:22,qty:525},{ingId:6,qty:40},{ingId:11,qty:5},{ingId:15,qty:1},{ingId:14,qty:300},{ingId:17,qty:1},{ingId:18,qty:1},{ingId:20,qty:1},{ingId:21,qty:1}
+  ]},
+  {id:13,name:'Trứng gà thêm',cat:'Topping thêm',price:10000,recipe:[{ingId:11,qty:1}]},
+  {id:14,name:'Trứng cút thêm',cat:'Topping thêm',price:3000,recipe:[{ingId:10,qty:1}]},
+  {id:15,name:'Rong biển thêm',cat:'Topping thêm',price:10000,recipe:[{ingId:15,qty:1}]},
+  {id:16,name:'Wasabi thêm',cat:'Topping thêm',price:2000,recipe:[{ingId:16,qty:1}]},
+  {id:17,name:'Nước sâm',cat:'Đồ uống',price:12000,recipe:[{ingId:14,qty:300},{ingId:21,qty:1}]},
+];
+
+// Sample orders from Excel (real data)
+const DEFAULT_ORDERS = [
+  {id:'DH001',date:'2026-04-13',customer:'Thảo Quyên',items:[{pid:10,qty:1},{pid:3,qty:1},{pid:15,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH002',date:'2026-04-13',customer:'Kim Ngân',items:[{pid:8,qty:1},{pid:9,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH003',date:'2026-04-13',customer:'Tấn Trần',items:[{pid:5,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH004',date:'2026-04-13',customer:'Hải',items:[{pid:5,qty:1},{pid:2,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH005',date:'2026-04-14',customer:'Thanh Thảo',items:[{pid:9,qty:1},{pid:15,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH006',date:'2026-04-15',customer:'Chị Thắm',items:[{pid:1,qty:1},{pid:3,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH007',date:'2026-04-15',customer:'Vy Hoàng',items:[{pid:1,qty:2}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH008',date:'2026-04-17',customer:'Ý Như',items:[{pid:9,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH009',date:'2026-04-19',customer:'Anh Đạt',items:[{pid:8,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH010',date:'2026-04-24',customer:'Linh Linh',items:[{pid:8,qty:1},{pid:17,qty:2}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH011',date:'2026-04-24',customer:'Trang',items:[{pid:6,qty:1},{pid:1,qty:2}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH012',date:'2026-04-24',customer:'Minh Châu hv',items:[{pid:11,qty:1},{pid:3,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH013',date:'2026-04-24',customer:'Thiên Nhi',items:[{pid:2,qty:1},{pid:9,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH014',date:'2026-04-24',customer:'Diệu',items:[{pid:10,qty:1}],ship:0,discount:0,note:'freeship',status:'Đã thanh toán'},
+  {id:'DH015',date:'2026-04-24',customer:'Hoa Oanh',items:[{pid:10,qty:1},{pid:17,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH016',date:'2026-04-25',customer:'Quỳnh Như',items:[{pid:9,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH017',date:'2026-04-26',customer:'Hoa Oanh',items:[{pid:10,qty:1}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH018',date:'2026-04-27',customer:'Phương Thảo',items:[{pid:8,qty:1},{pid:13,qty:2}],ship:0,discount:0,note:'',status:'Đã thanh toán'},
+  {id:'DH019',date:'2026-04-29',customer:'Chị Mía Ng',items:[{pid:5,qty:1},{pid:2,qty:1},{pid:3,qty:1}],ship:35000,discount:0,note:'',status:'Đã thanh toán'},
+];
+
+const DEFAULT_IMPORTS = [
+  {id:1,date:'2026-04-24',ingId:10,qty:100,totalPrice:51000,unitPrice:510,supplier:'Chợ',note:'Trứng cút'},
+  {id:2,date:'2026-04-24',ingId:3,qty:1000,totalPrice:27000,unitPrice:27,supplier:'Chợ',note:''},
+  {id:3,date:'2026-04-24',ingId:12,qty:358,totalPrice:223000,unitPrice:623.46,supplier:'Cá hồi tươi',note:''},
+  {id:4,date:'2026-04-24',ingId:8,qty:125,totalPrice:10000,unitPrice:80,supplier:'Chợ',note:''},
+  {id:5,date:'2026-04-24',ingId:14,qty:1500,totalPrice:27000,unitPrice:18,supplier:'',note:'Nước sâm'},
+  {id:6,date:'2026-03-06',ingId:17,qty:420,totalPrice:100000,unitPrice:238.10,supplier:'',note:'Tem nhãn'},
+  {id:7,date:'2026-03-06',ingId:18,qty:430,totalPrice:725000,unitPrice:1686.05,supplier:'',note:'Bao bì'},
+  {id:8,date:'2026-03-06',ingId:19,qty:200,totalPrice:594000,unitPrice:2970,supplier:'',note:'Hộp 500'},
+  {id:9,date:'2026-03-06',ingId:20,qty:100,totalPrice:409000,unitPrice:4090,supplier:'',note:'Hộp 750'},
+  {id:10,date:'2026-03-06',ingId:21,qty:100,totalPrice:159000,unitPrice:1590,supplier:'',note:'Chai'},
+  {id:11,date:'2026-03-06',ingId:11,qty:30,totalPrice:63000,unitPrice:2100,supplier:'Chợ',note:''},
+  {id:12,date:'2026-03-06',ingId:6,qty:1000,totalPrice:15000,unitPrice:15,supplier:'Chợ',note:''},
+  {id:13,date:'2026-03-06',ingId:12,qty:358,totalPrice:231900,unitPrice:647.77,supplier:'Cá hồi tươi',note:''},
+  {id:14,date:'2026-03-01',ingId:1,qty:10850,totalPrice:387500,unitPrice:35.71,supplier:'',note:'Nước tương chai 5L'},
+  {id:15,date:'2026-03-01',ingId:2,qty:500,totalPrice:130000,unitPrice:260,supplier:'',note:'Mật ong'},
+  {id:16,date:'2026-03-01',ingId:7,qty:1000,totalPrice:70000,unitPrice:70,supplier:'Chợ',note:'Ớt sừng'},
+];
+
+const DEFAULT_EXPORTS = [
+  {id:1,date:'2026-04-21',ingId:1,qty:150,unitPrice:35.71,reason:'Sử dụng chế biến',note:'Làm tương ngâm'},
+  {id:2,date:'2026-04-21',ingId:5,qty:10,unitPrice:40,reason:'Sử dụng chế biến',note:''},
+  {id:3,date:'2026-04-21',ingId:4,qty:10,unitPrice:40,reason:'Sử dụng chế biến',note:''},
+  {id:4,date:'2026-04-21',ingId:11,qty:3,unitPrice:2125,reason:'Sử dụng chế biến',note:''},
+  {id:5,date:'2026-04-21',ingId:10,qty:14,unitPrice:480,reason:'Sử dụng chế biến',note:''},
+  {id:6,date:'2026-04-22',ingId:1,qty:100,unitPrice:35.71,reason:'Sử dụng chế biến',note:''},
+  {id:7,date:'2026-04-22',ingId:6,qty:30,unitPrice:17.5,reason:'Sử dụng chế biến',note:''},
+  {id:8,date:'2026-04-22',ingId:12,qty:250,unitPrice:642.72,reason:'Sử dụng chế biến',note:'Cá hồi'},
+  {id:9,date:'2026-04-24',ingId:12,qty:200,unitPrice:642.72,reason:'Sử dụng chế biến',note:''},
+  {id:10,date:'2026-04-24',ingId:11,qty:10,unitPrice:2125,reason:'Sử dụng chế biến',note:''},
+  {id:11,date:'2026-04-24',ingId:10,qty:60,unitPrice:480,reason:'Sử dụng chế biến',note:''},
+];
+
+// ==========================================
+//  LIVE DATA
+// ==========================================
+let ingredients = DB.load('ing', DEFAULT_INGREDIENTS);
+let imports     = DB.load('imports', DEFAULT_IMPORTS);
+let exportsData = DB.load('exports', DEFAULT_EXPORTS);
+let products    = DB.load('products', DEFAULT_PRODUCTS);
+let orders      = DB.load('orders', DEFAULT_ORDERS);
+let ingCats     = DB.load('ingCats', DEFAULT_ING_CATS);
+let prodCats    = DB.load('prodCats', DEFAULT_PROD_CATS);
+let nextIds     = DB.load('nextIds', {ing:23,imp:17,exp:12,ord:20});
+let settings    = DB.load('settings', {storeName:'Tạp Hóa Uni',storeSub:'Trứng ngâm siêu ngon',logo:'',accent:'#c8a84b',sidebar:'#111c14'});
+
+function saveAll(){
+  DB.save('ing',ingredients); DB.save('imports',imports); DB.save('exports',exportsData);
+  DB.save('products',products); DB.save('orders',orders); DB.save('ingCats',ingCats);
+  DB.save('prodCats',prodCats); DB.save('nextIds',nextIds); DB.save('settings',settings);
+  _pushAll();
+}
+
+// ==========================================
+//  UTILS
+// ==========================================
+const fmt = n => isNaN(n)?'—':Math.round(n).toLocaleString('vi-VN')+'đ';
+const fmtN = n => isNaN(n)?'—':parseFloat(n.toFixed(2)).toLocaleString('vi-VN');
+const today = () => new Date().toISOString().slice(0,10);
+const curMonth = () => new Date().toISOString().slice(0,7);
+function ingById(id){return ingredients.find(x=>x.id==id)}
+function prodById(id){return products.find(x=>x.id==id)}
+
+function getIngUnitPrice(id){
+  const ing = ingById(id);
+  if(!ing) return 0;
+  if(ing.type==='derived') return calcDerivedUnitPrice(ing);
+  return ing.unitPrice||0;
+}
+
+function calcDerivedUnitPrice(ing){
+  if(!ing.recipe||!ing.batchYield||ing.batchYield<=0) return ing.unitPrice||0;
+  let cost = (ing.otherCost||0);
+  for(const r of ing.recipe){
+    cost += r.qty * getIngUnitPrice(r.ingId);
+  }
+  return ing.batchYield>0 ? cost/ing.batchYield : 0;
+}
+
+function calcProductCostVal(prod){
+  if(!prod.recipe||!prod.recipe.length) return 0;
+  return prod.recipe.reduce((s,r)=>s+r.qty*getIngUnitPrice(r.ingId),0);
+}
+
+function orderTotal(o){
+  const sub = o.items.reduce((s,i)=>{const p=prodById(i.pid);return s+(p?p.price*i.qty:0);},0);
+  return sub+(o.ship||0)-(o.discount||0);
+}
+
+function getStockBadge(ing){
+  const qty = ing.qty||0, min = ing.min||0;
+  if(qty<=0) return '<span class="badge badge-danger">Hết hàng</span>';
+  if(qty<min) return '<span class="badge badge-warning">Sắp hết</span>';
+  return '<span class="badge badge-success">Đủ hàng</span>';
+}
+
+function getLowStockList(){
+  return ingredients.filter(i=>i.qty<=(i.min||0));
+}
+
+// ==========================================
+//  NAVIGATION
+// ==========================================
+let currentPage='dashboard', revChart=null, bestChart=null, weekChart=null, monthChart=null;
+
+function showPage(p,el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(el) el.classList.add('active');
+  currentPage=p;
+  const titles={dashboard:'Tổng quan',inventory:'Kho nguyên liệu',import:'Nhập kho',export:'Xuất kho',orders:'Đơn hàng',products:'Thực đơn & Giá vốn',reports:'Báo cáo',settings:'Cài đặt'};
+  document.getElementById('page-title').textContent=titles[p]||p;
+  const btnMap={dashboard:'+ Tạo đơn hàng',inventory:'+ Thêm nguyên liệu',import:'+ Phiếu nhập',export:'+ Phiếu xuất',orders:'+ Tạo đơn hàng',products:'+ Thêm món mới',reports:'',settings:''};
+  const btn=document.getElementById('topbar-btn');
+  btn.textContent=btnMap[p]||'+ Thêm mới';
+  btn.style.display=(p==='reports'||p==='settings')?'none':'';
+  const dateEl=document.getElementById('page-date');
+  dateEl.textContent='Hôm nay: '+new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  closeSidebar();
+  if(p==='dashboard') renderDashboard();
+  if(p==='inventory') renderInventory();
+  if(p==='import') renderImports();
+  if(p==='export') renderExports();
+  if(p==='orders') renderOrders();
+  if(p==='products') renderProducts();
+  if(p==='reports') renderReports();
+  if(p==='settings') renderSettings();
+}
+
+function topbarAction(){
+  const map={dashboard:()=>openOrderModal(),inventory:()=>openIngModal(),import:()=>openImportModal(),export:()=>openExportModal(),orders:()=>openOrderModal(),products:()=>openProductModal()};
+  if(map[currentPage]) map[currentPage]();
+}
+
+// ==========================================
+//  SIDEBAR
+// ==========================================
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebar-overlay').classList.toggle('open')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-overlay').classList.remove('open')}
+
+// ==========================================
+//  MODAL HELPERS
+// ==========================================
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ==========================================
+//  DASHBOARD
+// ==========================================
+function renderDashboard(){
+  const td=today(), cm=curMonth();
+  const todayOrders=orders.filter(o=>o.date===td);
+  const todayRev=todayOrders.reduce((s,o)=>s+orderTotal(o),0);
+  const monthOrders=orders.filter(o=>o.date.startsWith(cm));
+  const monthRev=monthOrders.reduce((s,o)=>s+orderTotal(o),0);
+  const low=getLowStockList();
+  document.getElementById('d-today-rev').textContent=todayRev?fmt(todayRev):'0đ';
+  document.getElementById('d-today-ord').textContent=todayOrders.length;
+  document.getElementById('d-month-rev').textContent=fmt(monthRev);
+  document.getElementById('d-lowstock').textContent=low.length;
+  document.getElementById('d-low-sub').textContent=low.length?'nguyên liệu cần mua thêm':'Tồn kho ổn định';
+
+  // Alerts
+  const alertDiv=document.getElementById('dash-alerts');
+  alertDiv.innerHTML='';
+  if(low.length){
+    alertDiv.innerHTML=`<div class="alert alert-warning">⚠️ <strong>${low.length} nguyên liệu</strong> cần nhập thêm: ${low.slice(0,4).map(x=>x.name).join(', ')}${low.length>4?'..':''} <a href="#" onclick="showPage('inventory',document.querySelector('[onclick*=inventory]'));return false" style="color:inherit;font-weight:700;margin-left:4px">Xem kho →</a></div>`;
+  }
+
+  // 7-day revenue chart
+  const days=[];const rev=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toISOString().slice(0,10);days.push(d.toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'}));rev.push(orders.filter(o=>o.date===ds).reduce((s,o)=>s+orderTotal(o),0));}
+  if(revChart){revChart.destroy();}
+  const ctx1=document.getElementById('chart-revenue').getContext('2d');
+  revChart=new Chart(ctx1,{type:'bar',data:{labels:days,datasets:[{data:rev,backgroundColor:settings.accent+'99',borderColor:settings.accent,borderWidth:1.5,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:10}},grid:{color:'#f0ede8'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+
+  // Bestseller chart
+  const prodSales={};
+  orders.filter(o=>o.date.startsWith(cm)).forEach(o=>o.items.forEach(i=>{prodSales[i.pid]=(prodSales[i.pid]||0)+i.qty;}));
+  const sorted=Object.entries(prodSales).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(bestChart){bestChart.destroy();}
+  const ctx2=document.getElementById('chart-bestseller').getContext('2d');
+  bestChart=new Chart(ctx2,{type:'doughnut',data:{labels:sorted.map(([id])=>{const p=prodById(id);return p?p.name:'?'}),datasets:[{data:sorted.map(([,v])=>v),backgroundColor:['#c8a84b','#4b9ec8','#4bc87a','#c84b6a','#8b4bc8','#c8794b'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12}}}}});
+
+  // Recent orders
+  const tbody=document.getElementById('dash-orders');
+  const recent=[...orders].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  tbody.innerHTML=recent.map(o=>`<tr><td class="fw-600">${o.customer||'—'}</td><td>${o.date}</td><td class="text-accent fw-600">${fmt(orderTotal(o))}</td><td>${o.status==='Đã thanh toán'?'<span class="badge badge-success">✓ Đã TT</span>':o.status==='Đang xử lý'?'<span class="badge badge-warning">⏳ XL</span>':'<span class="badge badge-danger">✗ Huỷ</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="text-muted" style="text-align:center;padding:20px">Chưa có đơn hàng</td></tr>';
+
+  // Stock alerts
+  const stockDiv=document.getElementById('dash-stock-alerts');
+  if(!low.length){stockDiv.innerHTML='<div class="empty"><div class="empty-icon">✅</div><p>Tất cả nguyên liệu đủ hàng</p></div>';return;}
+  stockDiv.innerHTML=low.slice(0,8).map(i=>{const pct=i.min>0?Math.min((i.qty/i.min)*100,100):100;return`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span class="fw-600" style="font-size:12.5px">${i.name}</span><span style="font-size:11.5px;color:var(--danger)">${fmtN(i.qty)} ${i.unit}</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct<30?'var(--danger)':'var(--warning)'}"></div></div></div>`}).join('');
+}
+
+// ==========================================
+//  INVENTORY
+// ==========================================
+function renderInventory(){
+  populateCatFilter('inv-cat','ingCats');
+  const q=(document.getElementById('inv-search').value||'').toLowerCase();
+  const cat=document.getElementById('inv-cat').value;
+  const type=document.getElementById('inv-type').value;
+  const list=ingredients.filter(i=>(!q||i.name.toLowerCase().includes(q)||i.maVT.toLowerCase().includes(q))&&(!cat||i.cat===cat)&&(!type||i.type===type));
+  const tbody=document.getElementById('inv-tbody');
+  tbody.innerHTML=list.map(i=>{
+    const up=getIngUnitPrice(i);
+    return`<tr><td><span class="fw-600">${i.name}</span><br><span style="font-size:10.5px;color:var(--text-muted)">${i.maVT}</span></td><td>${i.type==='derived'?'<span class="chip chip-derived">Chế phẩm</span>':'<span class="chip">Thô</span>'}</td><td>${i.cat}</td><td>${i.unit}</td><td class="fw-600">${fmtN(i.qty)}</td><td>${fmtN(i.min)}</td><td class="text-accent fw-600">${fmtN(up)}đ/${i.unit}</td><td>${getStockBadge(i)}</td><td><button class="btn btn-ghost btn-xs" onclick="openIngModal(${i.id})">✏️</button> <button class="btn btn-ghost btn-xs text-danger" onclick="deleteIng(${i.id})">🗑</button></td></tr>`;
+  }).join('')||'<tr><td colspan="9" class="empty">Không tìm thấy nguyên liệu nào</td></tr>';
+}
+
+function deleteIng(id){
+  if(!confirm('Xoá nguyên liệu này?')) return;
+  ingredients=ingredients.filter(i=>i.id!==id);
+  saveAll(); renderInventory();
+}
+
+// ==========================================
+//  IMPORTS
+// ==========================================
+function renderImports(){
+  const q=(document.getElementById('imp-search').value||'').toLowerCase();
+  const mf=document.getElementById('imp-month-filter').value;
+  const list=imports.filter(i=>{
+    const ing=ingById(i.ingId);
+    const nm=ing?ing.name.toLowerCase():'';
+    return(!q||nm.includes(q))&&(!mf||i.date.startsWith(mf));
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  // Stats
+  const cm=curMonth();
+  const monthImps=imports.filter(i=>i.date.startsWith(cm));
+  const monthVal=monthImps.reduce((s,i)=>s+i.totalPrice,0);
+  const totalVal=imports.reduce((s,i)=>s+i.totalPrice,0);
+  document.getElementById('imp-month-val').textContent=fmt(monthVal);
+  document.getElementById('imp-count').textContent=monthImps.length;
+  document.getElementById('imp-total').textContent=fmt(totalVal);
+  document.getElementById('imp-month-sub').textContent='tháng '+cm;
+  // Table
+  const tbody=document.getElementById('imp-tbody');
+  tbody.innerHTML=list.map(i=>{
+    const ing=ingById(i.ingId);
+    return`<tr><td>${i.date}</td><td class="fw-600">${ing?ing.name:'?'}</td><td>${fmtN(i.qty)}</td><td>${ing?ing.unit:'—'}</td><td class="text-accent fw-600">${fmt(i.totalPrice)}</td><td>${fmtN(i.unitPrice)}đ/${ing?ing.unit:'đvt'}</td><td>${i.supplier||'—'}</td><td>${i.note||'—'}</td><td><button class="btn btn-ghost btn-xs text-danger" onclick="deleteImport(${i.id})">🗑</button></td></tr>`;
+  }).join('')||'<tr><td colspan="9" class="empty">Chưa có phiếu nhập nào</td></tr>';
+}
+
+function openImportModal(editId){
+  populateIngSelect('imp-ing', null, true);
+  document.getElementById('imp-date').value=today();
+  document.getElementById('imp-qty').value='';
+  document.getElementById('imp-total-price').value='';
+  document.getElementById('imp-unit-price-display').value='';
+  document.getElementById('imp-supplier').value='';
+  document.getElementById('imp-note').value='';
+  document.getElementById('imp-edit-id').value='';
+  openModal('modal-import');
+}
+
+function onImportIngChange(){
+  const id=+document.getElementById('imp-ing').value;
+  const ing=ingById(id);
+  if(ing) document.getElementById('imp-unit-hint').textContent=`Đơn vị: ${ing.unit}`;
+  calcImportUnitPrice();
+}
+
+function calcImportUnitPrice(){
+  const qty=parseFloat(document.getElementById('imp-qty').value)||0;
+  const total=parseFloat(document.getElementById('imp-total-price').value)||0;
+  const disp=document.getElementById('imp-unit-price-display');
+  if(qty>0&&total>0){
+    const up=total/qty;
+    const id=+document.getElementById('imp-ing').value;
+    const ing=ingById(id);
+    disp.value=fmtN(up)+'đ/'+(ing?ing.unit:'đvt');
+  } else {
+    disp.value='—';
+  }
+}
+
+function saveImport(){
+  const ingId=+document.getElementById('imp-ing').value;
+  const qty=parseFloat(document.getElementById('imp-qty').value);
+  const total=parseFloat(document.getElementById('imp-total-price').value);
+  const date=document.getElementById('imp-date').value;
+  if(!ingId){alert('Chọn nguyên liệu');return;}
+  if(!qty||qty<=0){alert('Nhập số lượng');return;}
+  if(!total||total<=0){alert('Nhập tổng tiền');return;}
+  if(!date){alert('Chọn ngày nhập');return;}
+  const unitPrice=total/qty;
+  const rec={id:nextIds.imp++,date,ingId,qty,totalPrice:total,unitPrice,
+    supplier:document.getElementById('imp-supplier').value,
+    note:document.getElementById('imp-note').value};
+  imports.push(rec);
+  // Update ingredient: tăng qty, cập nhật giá BQGQ
+  const ing=ingById(ingId);
+  if(ing){
+    const oldVal=(ing.qty||0)*(ing.unitPrice||0);
+    const newVal=qty*unitPrice;
+    const newQty=(ing.qty||0)+qty;
+    ing.unitPrice=newQty>0?(oldVal+newVal)/newQty:unitPrice;
+    ing.qty=newQty;
+  }
+  saveAll(); closeModal('modal-import'); renderImports();
+  if(currentPage==='inventory') renderInventory();
+}
+
+function deleteImport(id){
+  if(!confirm('Xoá phiếu nhập này?')) return;
+  imports=imports.filter(i=>i.id!==id);
+  saveAll(); renderImports();
+}
+
+// ==========================================
+//  EXPORTS
+// ==========================================
+function renderExports(){
+  const q=(document.getElementById('exp-search').value||'').toLowerCase();
+  const mf=document.getElementById('exp-month-filter').value;
+  const list=exportsData.filter(e=>{
+    const ing=ingById(e.ingId);
+    const nm=ing?ing.name.toLowerCase():'';
+    return(!q||nm.includes(q))&&(!mf||e.date.startsWith(mf));
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  const tbody=document.getElementById('exp-tbody');
+  tbody.innerHTML=list.map(e=>{
+    const ing=ingById(e.ingId);
+    return`<tr><td>${e.date}</td><td class="fw-600">${ing?ing.name:'?'}</td><td>${fmtN(e.qty)}</td><td>${ing?ing.unit:'—'}</td><td>${fmtN(e.unitPrice)}đ</td><td class="text-accent">${fmt(e.qty*e.unitPrice)}</td><td>${e.reason}</td><td>${e.note||'—'}</td><td><button class="btn btn-ghost btn-xs text-danger" onclick="deleteExport(${e.id})">🗑</button></td></tr>`;
+  }).join('')||'<tr><td colspan="9" class="empty">Chưa có phiếu xuất nào</td></tr>';
+}
+
+function openExportModal(){
+  populateIngSelect('exp-ing', null, true);
+  document.getElementById('exp-date').value=today();
+  document.getElementById('exp-qty').value='';
+  document.getElementById('exp-unit-price-display').value='';
+  document.getElementById('exp-total-display').value='';
+  document.getElementById('exp-note').value='';
+  document.getElementById('exp-edit-id').value='';
+  openModal('modal-export');
+}
+
+function onExportIngChange(){
+  const id=+document.getElementById('exp-ing').value;
+  const ing=ingById(id);
+  if(ing){
+    const up=getIngUnitPrice(id);
+    document.getElementById('exp-unit-hint').textContent=`Đơn vị: ${ing.unit} | Tồn: ${fmtN(ing.qty)} ${ing.unit}`;
+    document.getElementById('exp-unit-price-display').value=fmtN(up)+'đ/'+ing.unit;
+  }
+  calcExportCost();
+}
+
+function calcExportCost(){
+  const id=+document.getElementById('exp-ing').value;
+  const qty=parseFloat(document.getElementById('exp-qty').value)||0;
+  const up=getIngUnitPrice(id);
+  document.getElementById('exp-total-display').value=qty>0?fmt(qty*up):'—';
+}
+
+function saveExport(){
+  const ingId=+document.getElementById('exp-ing').value;
+  const qty=parseFloat(document.getElementById('exp-qty').value);
+  const date=document.getElementById('exp-date').value;
+  if(!ingId){alert('Chọn nguyên liệu');return;}
+  if(!qty||qty<=0){alert('Nhập số lượng');return;}
+  if(!date){alert('Chọn ngày xuất');return;}
+  const unitPrice=getIngUnitPrice(ingId);
+  const rec={id:nextIds.exp++,date,ingId,qty,unitPrice,
+    reason:document.getElementById('exp-reason').value,
+    note:document.getElementById('exp-note').value};
+  exportsData.push(rec);
+  // Trừ tồn kho
+  const ing=ingById(ingId);
+  if(ing) ing.qty=Math.max(0,(ing.qty||0)-qty);
+  saveAll(); closeModal('modal-export'); renderExports();
+  if(currentPage==='inventory') renderInventory();
+}
+
+function deleteExport(id){
+  if(!confirm('Xoá phiếu xuất này?')) return;
+  exportsData=exportsData.filter(e=>e.id!==id);
+  saveAll(); renderExports();
+}
+
+// ==========================================
+//  ORDERS
+// ==========================================
+function renderOrders(){
+  const q=(document.getElementById('ord-search').value||'').toLowerCase();
+  const sf=document.getElementById('ord-status-filter').value;
+  const df=document.getElementById('ord-date-filter').value;
+  const td=today(), cm=curMonth();
+  const todayOrd=orders.filter(o=>o.date===td);
+  const monthOrd=orders.filter(o=>o.date.startsWith(cm));
+  document.getElementById('ord-today').textContent=todayOrd.length;
+  document.getElementById('ord-today-rev').textContent=fmt(todayOrd.reduce((s,o)=>s+orderTotal(o),0));
+  document.getElementById('ord-month-rev').textContent=fmt(monthOrd.reduce((s,o)=>s+orderTotal(o),0));
+  document.getElementById('ord-pending').textContent=orders.filter(o=>o.status==='Đang xử lý').length;
+  const list=orders.filter(o=>{
+    const cust=(o.customer||'').toLowerCase();
+    return(!q||cust.includes(q)||o.id.toLowerCase().includes(q))&&(!sf||o.status===sf)&&(!df||o.date===df);
+  }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const tbody=document.getElementById('ord-tbody');
+  tbody.innerHTML=list.map(o=>{
+    const sub=o.items.reduce((s,i)=>{const p=prodById(i.pid);return s+(p?p.price*i.qty:0);},0);
+    const items=o.items.map(i=>{const p=prodById(i.pid);return p?`${p.name}×${i.qty}`:''}).filter(Boolean).join(', ');
+    const badge=o.status==='Đã thanh toán'?'badge-success':o.status==='Đang xử lý'?'badge-warning':'badge-danger';
+    return`<tr><td>${o.date}</td><td class="fw-600">${o.customer||'—'}</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${items}">${items}</td><td>${fmt(sub)}</td><td>${o.ship?fmt(o.ship):'—'}</td><td>${o.discount?fmt(o.discount):'—'}</td><td class="text-accent fw-600">${fmt(orderTotal(o))}</td><td><span class="badge ${badge}">${o.status}</span></td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${o.note||'—'}</td><td><button class="btn btn-ghost btn-xs" onclick="openOrderModal('${o.id}')">✏️</button> <button class="btn btn-ghost btn-xs text-danger" onclick="deleteOrder('${o.id}')">🗑</button></td></tr>`;
+  }).join('')||'<tr><td colspan="10" class="empty">Chưa có đơn hàng nào</td></tr>';
+}
+
+function openOrderModal(editId){
+  document.getElementById('ord-edit-id').value=editId||'';
+  document.getElementById('ord-date').value=today();
+  document.getElementById('ord-customer').value='';
+  document.getElementById('ord-note').value='';
+  document.getElementById('ord-ship').value='';
+  document.getElementById('ord-discount').value='';
+  document.getElementById('order-items-list').innerHTML='';
+  document.getElementById('ord-status').value='Đã thanh toán';
+  if(editId){
+    const o=orders.find(x=>x.id===editId);
+    if(o){
+      document.getElementById('ord-date').value=o.date;
+      document.getElementById('ord-customer').value=o.customer||'';
+      document.getElementById('ord-note').value=o.note||'';
+      document.getElementById('ord-ship').value=o.ship||0;
+      document.getElementById('ord-discount').value=o.discount||0;
+      document.getElementById('ord-status').value=o.status||'Đã thanh toán';
+      o.items.forEach(i=>addOrderItem(i.pid,i.qty));
+    }
+  } else {
+    addOrderItem();
+  }
+  calcOrderTotal();
+  openModal('modal-order');
+}
+
+let orderItemCount=0;
+function addOrderItem(pid,qty){
+  const id='oi-'+(++orderItemCount);
+  const div=document.createElement('div');
+  div.id=id;
+  div.style.cssText='display:grid;grid-template-columns:1fr 70px auto;gap:7px;align-items:center;margin-bottom:7px';
+  div.innerHTML=`<select class="oi-prod" onchange="calcOrderTotal()" style="font-size:12.5px">${products.map(p=>`<option value="${p.id}" ${p.id==pid?'selected':''}>${p.name} — ${fmt(p.price)}</option>`).join('')}</select><input type="number" class="oi-qty" value="${qty||1}" min="1" style="font-size:12.5px;text-align:center" oninput="calcOrderTotal()"><button type="button" class="btn btn-ghost btn-xs text-danger" onclick="document.getElementById('${id}').remove();calcOrderTotal()">✕</button>`;
+  document.getElementById('order-items-list').appendChild(div);
+  calcOrderTotal();
+}
+
+function calcOrderTotal(){
+  const rows=document.querySelectorAll('#order-items-list > div');
+  let sub=0;
+  rows.forEach(r=>{
+    const pid=+r.querySelector('.oi-prod').value;
+    const qty=+r.querySelector('.oi-qty').value||1;
+    const p=prodById(pid);
+    if(p) sub+=p.price*qty;
+  });
+  const ship=parseFloat(document.getElementById('ord-ship').value)||0;
+  const disc=parseFloat(document.getElementById('ord-discount').value)||0;
+  document.getElementById('ord-subtotal').textContent=fmt(sub);
+  document.getElementById('ord-ship-show').textContent=fmt(ship);
+  document.getElementById('ord-discount-show').textContent=fmt(disc);
+  document.getElementById('ord-final').textContent=fmt(sub+ship-disc);
+}
+
+function saveOrder(){
+  const date=document.getElementById('ord-date').value;
+  if(!date){alert('Chọn ngày đặt');return;}
+  const rows=document.querySelectorAll('#order-items-list > div');
+  const items=[];
+  rows.forEach(r=>{const pid=+r.querySelector('.oi-prod').value;const qty=+r.querySelector('.oi-qty').value||1;if(pid) items.push({pid,qty});});
+  if(!items.length){alert('Thêm ít nhất 1 món');return;}
+  const editId=document.getElementById('ord-edit-id').value;
+  const rec={
+    id:editId||('DH'+String(nextIds.ord++).padStart(3,'0')),
+    date,customer:document.getElementById('ord-customer').value,
+    items,ship:parseFloat(document.getElementById('ord-ship').value)||0,
+    discount:parseFloat(document.getElementById('ord-discount').value)||0,
+    note:document.getElementById('ord-note').value,
+    status:document.getElementById('ord-status').value
+  };
+  if(editId){orders=orders.map(o=>o.id===editId?rec:o);}
+  else{orders.push(rec);}
+  saveAll(); closeModal('modal-order'); renderOrders();
+  if(currentPage==='dashboard') renderDashboard();
+}
+
+function deleteOrder(id){
+  if(!confirm('Xoá đơn hàng này?')) return;
+  orders=orders.filter(o=>o.id!==id);
+  saveAll(); renderOrders();
+}
+
+// ==========================================
+//  PRODUCTS
+// ==========================================
+function renderProducts(){
+  populateCatFilter('prod-cat-filter','prodCats');
+  const q=(document.getElementById('prod-search').value||'').toLowerCase();
+  const cat=document.getElementById('prod-cat-filter').value;
+  const list=products.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!cat||p.cat===cat));
+  const grid=document.getElementById('products-grid');
+  if(!list.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🍱</div><p>Chưa có món nào</p></div>';return;}
+  grid.innerHTML=list.map(p=>{
+    const cost=calcProductCostVal(p);
+    const profit=p.price-cost;
+    const profitPct=p.price>0?((profit/p.price)*100):0;
+    const color=profitPct>=40?'var(--success)':profitPct>=20?'var(--warning)':'var(--danger)';
+    return`<div class="product-card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="product-name">${p.name}</div><span class="badge badge-info" style="font-size:10px;margin-top:3px">${p.cat}</span></div><div style="text-align:right"><div class="product-price">${fmt(p.price)}</div></div></div><div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="color:var(--text-muted)">Giá vốn:</span><span>${cost>0?fmt(cost):'Chưa có CT'}</span></div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="color:var(--text-muted)">Lợi nhuận:</span><span style="color:${color};font-weight:600">${cost>0?fmt(profit)+' ('+profitPct.toFixed(1)+'%)':'—'}</span></div></div><div style="display:flex;gap:6px;margin-top:10px"><button class="btn btn-outline btn-sm" style="flex:1" onclick="openProductModal(${p.id})">✏️ Sửa</button><button class="btn btn-ghost btn-sm text-danger" onclick="deleteProd(${p.id})">🗑</button></div></div>`;
+  }).join('');
+}
+
+function openProductModal(editId){
+  document.getElementById('prod-edit-id').value=editId||'';
+  document.getElementById('prod-modal-title').textContent=editId?'✏️ Sửa món':'🍱 Thêm món mới';
+  document.getElementById('prod-name').value='';
+  document.getElementById('prod-price').value='';
+  document.getElementById('prod-recipe-rows').innerHTML='';
+  populateCatSel('prod-cat-sel','prodCats');
+  if(editId){
+    const p=prodById(editId);
+    if(p){
+      document.getElementById('prod-name').value=p.name;
+      document.getElementById('prod-price').value=p.price;
+      document.getElementById('prod-cat-sel').value=p.cat;
+      p.recipe.forEach(r=>addProductIngRow(r.ingId,r.qty));
+    }
+  } else { addProductIngRow(); }
+  calcProductCost();
+  openModal('modal-product');
+}
+
+let prodIngCount=0;
+function addProductIngRow(ingId,qty){
+  const id='pi-'+(++prodIngCount);
+  const div=document.createElement('div');
+  div.id=id; div.className='recipe-row';
+  const ingOpts=ingredients.map(i=>`<option value="${i.id}" ${i.id==ingId?'selected':''}>${i.name} (${i.unit}) — ${fmtN(getIngUnitPrice(i.id))}đ/${i.unit}</option>`).join('');
+  div.innerHTML=`<select class="pi-ing" onchange="calcProductCost()" style="font-size:12px">${ingOpts}</select><input type="number" class="pi-qty" value="${qty||0}" min="0" step="0.01" style="font-size:12px;text-align:right" oninput="calcProductCost()"><span class="pi-cost" style="font-size:11.5px;color:var(--text-muted);text-align:right">—</span><button type="button" class="btn btn-ghost btn-xs text-danger" onclick="document.getElementById('${id}').remove();calcProductCost()">✕</button>`;
+  document.getElementById('prod-recipe-rows').appendChild(div);
+  calcProductCost();
+}
+
+function calcProductCost(){
+  const rows=document.querySelectorAll('#prod-recipe-rows .recipe-row');
+  let total=0;
+  rows.forEach(r=>{
+    const ingId=+r.querySelector('.pi-ing').value;
+    const qty=parseFloat(r.querySelector('.pi-qty').value)||0;
+    const up=getIngUnitPrice(ingId);
+    const cost=qty*up;
+    total+=cost;
+    r.querySelector('.pi-cost').textContent=cost>0?fmt(cost):'—';
+  });
+  const price=parseFloat(document.getElementById('prod-price').value)||0;
+  const profit=price-total;
+  const pct=price>0?(profit/price*100):0;
+  document.getElementById('pc-cost').textContent=total>0?fmt(total):'Chưa có CT';
+  document.getElementById('pc-price').textContent=fmt(price);
+  document.getElementById('pc-profit').textContent=total>0?`${fmt(profit)} (${pct.toFixed(1)}%)`:price>0?fmt(price):'—';
+}
+
+function saveProduct(){
+  const name=document.getElementById('prod-name').value.trim();
+  const price=parseFloat(document.getElementById('prod-price').value);
+  if(!name){alert('Nhập tên món');return;}
+  if(!price||price<=0){alert('Nhập giá bán');return;}
+  const recipe=[];
+  document.querySelectorAll('#prod-recipe-rows .recipe-row').forEach(r=>{
+    const ingId=+r.querySelector('.pi-ing').value;
+    const qty=parseFloat(r.querySelector('.pi-qty').value)||0;
+    if(ingId&&qty>0) recipe.push({ingId,qty});
+  });
+  const editId=document.getElementById('prod-edit-id').value?+document.getElementById('prod-edit-id').value:null;
+  const rec={id:editId||nextIds.ing++,name,price,cat:document.getElementById('prod-cat-sel').value,recipe};
+  if(editId){products=products.map(p=>p.id===editId?rec:p);}
+  else{nextIds.ing--;rec.id=nextIds.ing++;products.push(rec);}
+  saveAll(); closeModal('modal-product'); renderProducts();
+}
+
+function deleteProd(id){
+  if(!confirm('Xoá món này?')) return;
+  products=products.filter(p=>p.id!==id);
+  saveAll(); renderProducts();
+}
+
+// ==========================================
+//  INGREDIENT MODAL
+// ==========================================
+function openIngModal(editId){
+  document.getElementById('ing-edit-id').value=editId||'';
+  document.getElementById('ing-modal-title').textContent=editId?'✏️ Sửa nguyên liệu':'📦 Thêm nguyên liệu mới';
+  document.getElementById('ing-name').value='';
+  document.getElementById('ing-mavt').value='';
+  document.getElementById('ing-type').value='raw';
+  document.getElementById('ing-unit').value='g';
+  document.getElementById('ing-qty').value='';
+  document.getElementById('ing-min').value='';
+  document.getElementById('ing-unitprice').value='';
+  document.getElementById('ing-yield').value='';
+  document.getElementById('ing-othercost').value='';
+  document.getElementById('derived-recipe-rows').innerHTML='';
+  document.getElementById('derived-section').style.display='none';
+  populateCatSel('ing-cat-sel','ingCats');
+  if(editId){
+    const i=ingById(editId);
+    if(i){
+      document.getElementById('ing-name').value=i.name;
+      document.getElementById('ing-mavt').value=i.maVT||'';
+      document.getElementById('ing-type').value=i.type||'raw';
+      document.getElementById('ing-unit').value=i.unit;
+      document.getElementById('ing-qty').value=i.qty||0;
+      document.getElementById('ing-min').value=i.min||0;
+      document.getElementById('ing-unitprice').value=i.unitPrice||0;
+      document.getElementById('ing-cat-sel').value=i.cat;
+      if(i.type==='derived'){
+        document.getElementById('derived-section').style.display='block';
+        document.getElementById('ing-yield').value=i.batchYield||0;
+        document.getElementById('ing-othercost').value=i.otherCost||0;
+        (i.recipe||[]).forEach(r=>addDerivedRecipeRow(r.ingId,r.qty));
+        calcDerivedCost();
+      }
+    }
+  }
+  openModal('modal-ing');
+}
+
+function toggleDerivedSection(){
+  const t=document.getElementById('ing-type').value;
+  document.getElementById('derived-section').style.display=t==='derived'?'block':'none';
+}
+
+let derivedRowCount=0;
+function addDerivedRecipeRow(ingId,qty){
+  const id='dr-'+(++derivedRowCount);
+  const div=document.createElement('div');
+  div.id=id; div.style.cssText='display:grid;grid-template-columns:1fr 90px auto;gap:7px;align-items:center;margin-bottom:6px';
+  const ingOpts=ingredients.filter(i=>i.type==='raw').map(i=>`<option value="${i.id}" ${i.id==ingId?'selected':''}>${i.name} (${i.unit})</option>`).join('');
+  div.innerHTML=`<select class="dr-ing" style="font-size:12px" onchange="calcDerivedCost()">${ingOpts}</select><input type="number" class="dr-qty" value="${qty||0}" min="0" step="0.01" style="font-size:12px;text-align:right" oninput="calcDerivedCost()"><button type="button" class="btn btn-ghost btn-xs text-danger" onclick="document.getElementById('${id}').remove();calcDerivedCost()">✕</button>`;
+  document.getElementById('derived-recipe-rows').appendChild(div);
+  calcDerivedCost();
+}
+
+function calcDerivedCost(){
+  const rows=document.querySelectorAll('#derived-recipe-rows > div');
+  const batchYield=parseFloat(document.getElementById('ing-yield').value)||0;
+  const other=parseFloat(document.getElementById('ing-othercost').value)||0;
+  let totalCost=other;
+  const breakdown=[];
+  rows.forEach(r=>{
+    const ingId=+r.querySelector('.dr-ing').value;
+    const qty=parseFloat(r.querySelector('.dr-qty').value)||0;
+    const up=getIngUnitPrice(ingId);
+    const cost=qty*up;
+    totalCost+=cost;
+    const ing=ingById(ingId);
+    if(ing&&qty>0) breakdown.push(`${ing.name} ${fmtN(qty)}${ing.unit} × ${fmtN(up)}đ = ${fmt(cost)}`);
+  });
+  const pv=document.getElementById('derived-cost-preview');
+  if(rows.length>0||other>0){
+    const upPerUnit=batchYield>0?totalCost/batchYield:0;
+    const ingUnit=document.getElementById('ing-unit').value;
+    pv.style.display='block';
+    pv.innerHTML=breakdown.map(b=>`<div style="font-size:11.5px;margin-bottom:2px">• ${b}</div>`).join('')+
+      `${other>0?`<div style="font-size:11.5px;margin-bottom:2px">• Chi phí khác: ${fmt(other)}</div>`:''}<div style="border-top:1px solid #e8d898;padding-top:6px;margin-top:5px;display:flex;justify-content:space-between"><span>Tổng chi phí: <b>${fmt(totalCost)}</b></span>${batchYield>0?`<span>→ <b style="color:var(--accent-dark)">${fmtN(upPerUnit)}đ/${ingUnit}</b></span>`:''}</div>`;
+  } else { pv.style.display='none'; }
+}
+
+function saveIngredient(){
+  const name=document.getElementById('ing-name').value.trim();
+  if(!name){alert('Nhập tên nguyên liệu');return;}
+  const type=document.getElementById('ing-type').value;
+  const editId=document.getElementById('ing-edit-id').value?+document.getElementById('ing-edit-id').value:null;
+  let recipe=[],batchYield=0,otherCost=0;
+  if(type==='derived'){
+    batchYield=parseFloat(document.getElementById('ing-yield').value)||0;
+    otherCost=parseFloat(document.getElementById('ing-othercost').value)||0;
+    document.querySelectorAll('#derived-recipe-rows > div').forEach(r=>{
+      const ingId=+r.querySelector('.dr-ing').value;
+      const qty=parseFloat(r.querySelector('.dr-qty').value)||0;
+      if(ingId&&qty>0) recipe.push({ingId,qty});
+    });
+  }
+  const batchYield2=batchYield||1;
+  let totalCost=otherCost;
+  recipe.forEach(r=>{totalCost+=r.qty*getIngUnitPrice(r.ingId);});
+  const derivedUP=batchYield>0?totalCost/batchYield2:0;
+  const rec={
+    id:editId||nextIds.ing++,
+    name,maVT:document.getElementById('ing-mavt').value.trim(),
+    type,unit:document.getElementById('ing-unit').value,
+    qty:parseFloat(document.getElementById('ing-qty').value)||0,
+    min:parseFloat(document.getElementById('ing-min').value)||0,
+    unitPrice:type==='derived'?derivedUP:(parseFloat(document.getElementById('ing-unitprice').value)||0),
+    cat:document.getElementById('ing-cat-sel').value,
+  };
+  if(type==='derived') Object.assign(rec,{recipe,batchYield,otherCost});
+  if(editId){ingredients=ingredients.map(i=>i.id===editId?rec:i);}
+  else{nextIds.ing--;rec.id=nextIds.ing++;ingredients.push(rec);}
+  saveAll(); closeModal('modal-ing');
+  if(currentPage==='inventory') renderInventory();
+  if(currentPage==='settings') renderSettings();
+}
+
+// ==========================================
+//  REPORTS
+// ==========================================
+function renderReports(){
+  const totalRev=orders.reduce((s,o)=>s+orderTotal(o),0);
+  const totalOrd=orders.length;
+  const totalImp=imports.reduce((s,i)=>s+i.totalPrice,0);
+  const cm=curMonth();
+  const monthImp=imports.filter(i=>i.date.startsWith(cm)).reduce((s,i)=>s+i.totalPrice,0);
+  document.getElementById('rep-total-rev').textContent=fmt(totalRev);
+  document.getElementById('rep-total-ord').textContent=totalOrd;
+  document.getElementById('rep-total-imp').textContent=fmt(totalImp);
+  document.getElementById('rep-month-imp').textContent=fmt(monthImp);
+
+  // Weekly chart (last 8 weeks)
+  const weeklyMap={};
+  orders.forEach(o=>{
+    const d=new Date(o.date);
+    const week=`T${Math.ceil(d.getDate()/7)}/T${d.getMonth()+1}`;
+    weeklyMap[week]=(weeklyMap[week]||0)+orderTotal(o);
+  });
+  const wKeys=Object.keys(weeklyMap).slice(-8);
+  if(weekChart) weekChart.destroy();
+  const ctxW=document.getElementById('chart-weekly').getContext('2d');
+  weekChart=new Chart(ctxW,{type:'line',data:{labels:wKeys,datasets:[{data:wKeys.map(k=>weeklyMap[k]),borderColor:settings.accent,backgroundColor:settings.accent+'22',fill:true,tension:0.4,borderWidth:2,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:10}}},x:{ticks:{font:{size:10}}}}}});
+
+  // Monthly chart
+  const monthMap={};
+  orders.forEach(o=>{const m=o.date.slice(0,7);monthMap[m]=(monthMap[m]||0)+orderTotal(o);});
+  const mKeys=Object.keys(monthMap).sort().slice(-6);
+  if(monthChart) monthChart.destroy();
+  const ctxM=document.getElementById('chart-monthly').getContext('2d');
+  monthChart=new Chart(ctxM,{type:'bar',data:{labels:mKeys,datasets:[{data:mKeys.map(k=>monthMap[k]),backgroundColor:settings.accent+'99',borderColor:settings.accent,borderWidth:1.5,borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v,font:{size:10}}},x:{ticks:{font:{size:10}}}}}});
+
+  // Daily table
+  const dayMap={};
+  orders.forEach(o=>{if(!dayMap[o.date]) dayMap[o.date]={count:0,rev:0};dayMap[o.date].count++;dayMap[o.date].rev+=orderTotal(o);});
+  const tbody=document.getElementById('rep-daily');
+  tbody.innerHTML=Object.entries(dayMap).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30).map(([d,v])=>`<tr><td>${d}</td><td>${v.count}</td><td class="text-accent fw-600">${fmt(v.rev)}</td><td>${v.count?fmt(v.rev/v.count):'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Chưa có dữ liệu</td></tr>';
+}
+
+// ==========================================
+//  SETTINGS
+// ==========================================
+function showSettingsTab(tab,el){
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('set-'+tab).classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+function renderSettings(){
+  // Store
+  document.getElementById('set-name').value=settings.storeName||'';
+  document.getElementById('set-sub').value=settings.storeSub||'';
+  previewStore();
+  // Ingredients
+  renderSettingsIngredients();
+  renderIngCats();
+  // Products
+  renderSettingsProducts();
+  // Appearance
+  renderColorPresets();
+  document.getElementById('set-accent').value=settings.accent||'#c8a84b';
+  document.getElementById('set-sidebar').value=settings.sidebar||'#111c14';
+}
+
+function renderSettingsIngredients(){
+  populateCatFilter('set-ing-cat','ingCats');
+  const q=(document.getElementById('set-ing-search').value||'').toLowerCase();
+  const cat=document.getElementById('set-ing-cat').value;
+  const list=ingredients.filter(i=>(!q||i.name.toLowerCase().includes(q)||i.maVT.toLowerCase().includes(q))&&(!cat||i.cat===cat));
+  const el=document.getElementById('set-ing-list');
+  el.innerHTML=`<div style="border:1px solid var(--border);border-radius:8px;overflow:hidden">`+
+    list.map(i=>{const up=getIngUnitPrice(i);return`<div class="ing-row"><div class="ing-name">${i.name}${i.type==='derived'?' <span class="chip chip-derived" style="font-size:10px">Chế phẩm</span>':''}</div><div class="ing-info">${fmtN(i.qty)} ${i.unit}</div><div class="ing-price-unit">${fmtN(up)}đ/${i.unit}</div><button class="btn btn-ghost btn-xs" onclick="openIngModal(${i.id})">✏️</button><button class="btn btn-ghost btn-xs text-danger" onclick="deleteIng(${i.id});renderSettingsIngredients()">🗑</button></div>`;}).join('')+
+    (list.length?'':'<div class="empty" style="padding:20px">Không tìm thấy</div>')+
+  '</div>';
+}
+
+function renderIngCats(){
+  const el=document.getElementById('ing-cat-list');
+  el.innerHTML=ingCats.map((c,i)=>`<div style="display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:100px;padding:4px 10px 4px 12px;font-size:12px"><span>${c}</span><button class="btn btn-ghost btn-xs text-danger" style="padding:1px 4px" onclick="deleteCat('ing',${i})">✕</button></div>`).join('')||'<span style="font-size:12.5px;color:var(--text-muted)">Chưa có danh mục</span>';
+}
+
+function renderSettingsProducts(){
+  const el=document.getElementById('set-prod-list');
+  el.innerHTML=`<div style="border:1px solid var(--border);border-radius:8px;overflow:hidden">`+
+    products.map(p=>{const cost=calcProductCostVal(p);const pct=p.price>0?(p.price-cost)/p.price*100:0;return`<div class="ing-row"><div class="ing-name">${p.name}<span class="badge badge-info" style="margin-left:6px;font-size:10px">${p.cat}</span></div><div class="ing-info">${fmt(p.price)}</div><div class="ing-price-unit" style="color:${pct>=40?'var(--success)':pct>=20?'var(--warning)':'var(--danger)'}">LN: ${cost>0?pct.toFixed(0)+'%':'—'}</div><button class="btn btn-ghost btn-xs" onclick="openProductModal(${p.id})">✏️</button><button class="btn btn-ghost btn-xs text-danger" onclick="deleteProd(${p.id});renderSettingsProducts()">🗑</button></div>`;}).join('')+
+    (products.length?'':'<div class="empty" style="padding:20px">Chưa có món nào</div>')+
+  '</div>';
+}
+
+function renderColorPresets(){
+  const accents=[['#c8a84b','Vàng đồng'],['#e74c3c','Đỏ'],['#2ecc71','Xanh lá'],['#3498db','Xanh dương'],['#9b59b6','Tím'],['#e67e22','Cam'],['#1abc9c','Ngọc']];
+  document.getElementById('accent-presets').innerHTML=accents.map(([c,n])=>`<div title="${n}" onclick="applyAccent('${c}')" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${settings.accent===c?'var(--text)':'transparent'};transition:all .15s"></div>`).join('');
+  const sidebars=[['#111c14','Xanh đen'],['#111827','Đen xám'],['#1a1a2e','Xanh tím'],['#212121','Đen'],['#2c1810','Nâu'],['#1a2744','Hải quân']];
+  document.getElementById('sidebar-presets').innerHTML=sidebars.map(([c,n])=>`<div title="${n}" onclick="applySidebar('${c}')" style="width:28px;height:28px;border-radius:50%;background:${c};cursor:pointer;border:3px solid ${settings.sidebar===c?'#fff':'transparent'};transition:all .15s"></div>`).join('');
+}
+
+function applyAccent(c){
+  settings.accent=c;
+  document.documentElement.style.setProperty('--accent',c);
+  const h=hexToHsl(c);
+  document.documentElement.style.setProperty('--accent-dark',hslToHex(h[0],h[1],Math.max(h[2]-15,5)));
+  document.documentElement.style.setProperty('--accent-light',hslToHex(h[0],Math.max(h[1]-20,5),Math.min(h[2]+35,95)));
+  if(weekChart||monthChart||revChart||bestChart) renderReports();
+  renderColorPresets();
+}
+
+function applySidebar(c){
+  settings.sidebar=c;
+  document.documentElement.style.setProperty('--sidebar',c);
+  const h=hexToHsl(c);
+  document.documentElement.style.setProperty('--sidebar-hover',hslToHex(h[0],h[1],Math.min(h[2]+8,60)));
+  document.documentElement.style.setProperty('--sidebar-active',hslToHex(h[0],h[1],Math.min(h[2]+16,70)));
+  renderColorPresets();
+}
+
+function hexToHsl(hex){let r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h,s,l=(mx+mn)/2;if(mx===mn){h=s=0;}else{const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}h/=6;}return[h*360,s*100,l*100];}
+function hslToHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12,c=l-a*Math.max(Math.min(k-3,9-k,1),-1);return Math.round(255*c).toString(16).padStart(2,'0')};return`#${f(0)}${f(8)}${f(4)}`;}
+
+function previewStore(){
+  const n=document.getElementById('set-name').value||'Tạp Hóa Uni';
+  const s=document.getElementById('set-sub').value||'Quản lý F&B';
+  document.getElementById('preview-name').textContent=n;
+  document.getElementById('preview-sub').textContent=s;
+}
+
+
+function uploadLogo(input){
+  const f=input.files[0];if(!f)return;
+  if(f.size>4*1024*1024){alert('Ảnh quá lớn (tối đa 4MB).');return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=160;
+      let w=img.width,h=img.height;
+      if(w>h){if(w>max){h=Math.round(h*max/w);w=max;}}
+      else{if(h>max){w=Math.round(w*max/h);h=max;}}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      settings.logo=c.toDataURL('image/jpeg',0.85);
+      applyBranding();saveAll();
+    };
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function removeLogo(){
+  settings.logo='';
+  // Xoá thẳng khỏi localStorage để chắc chắn
+  try { localStorage.removeItem('uni_settings'); } catch(e){}
+  saveAll();
+  applyBranding();
+  alert('✅ Đã xoá logo!');
+}
+
+function applyBranding(){
+  const s=settings;
+  document.getElementById('sidebar-name').textContent=s.storeName||'Tạp Hóa Uni';
+  document.getElementById('sidebar-sub').textContent=s.storeSub||'Quản lý F&B';
+  document.getElementById('sidebar-footer').textContent='© '+new Date().getFullYear()+' '+(s.storeName||'FnB');
+  // Sidebar logo — tuyệt đối giới hạn 34x34
+  const simg=document.getElementById('sidebar-logo-img');
+  const semoji=document.getElementById('sidebar-logo-emoji');
+  if(s.logo){
+    simg.src=s.logo;
+    simg.style.cssText='display:block;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:8px;';
+    semoji.style.display='none';
+  } else {
+    simg.style.cssText='display:none';simg.src='';
+    semoji.style.display='';
+  }
+  // Settings sidebar preview (small box 36px)
+  const pl=document.getElementById('preview-logo');
+  if(pl){
+    pl.style.cssText='width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;overflow:hidden;flex-shrink:0;position:relative;';
+    if(s.logo) pl.innerHTML='<img src="'+s.logo+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:8px;">';
+    else pl.textContent='🍜';
+  }
+  // Thumbnail trong form settings
+  const tw=document.getElementById('logo-thumb-wrap');
+  const ti=document.getElementById('logo-thumb');
+  if(tw&&ti){
+    if(s.logo){tw.style.display='block';ti.src=s.logo;}
+    else{tw.style.display='none';ti.src='';}
+  }
+}
+
+function saveStoreSettings(){
+  settings.storeName=document.getElementById('set-name').value||'Tạp Hóa Uni';
+  settings.storeSub=document.getElementById('set-sub').value||'Quản lý F&B';
+  saveAll(); applyBranding();
+  alert('✅ Đã lưu thông tin quán!');
+}
+
+function saveAppearance(){settings.accent=document.getElementById('set-accent').value;settings.sidebar=document.getElementById('set-sidebar').value;applyAccent(settings.accent);applySidebar(settings.sidebar);saveAll();alert('✅ Đã lưu giao diện!');}
+
+// Categories
+function openCatModal(type){document.getElementById('cat-type-hidden').value=type;document.getElementById('cat-name').value='';document.getElementById('cat-modal-title').textContent=type==='ing'?'➕ Thêm danh mục nguyên liệu':'➕ Thêm danh mục món';openModal('modal-cat');}
+function saveCat(){const type=document.getElementById('cat-type-hidden').value;const name=document.getElementById('cat-name').value.trim();if(!name){alert('Nhập tên danh mục');return;}if(type==='ing'){if(!ingCats.includes(name)) ingCats.push(name);}else{if(!prodCats.includes(name)) prodCats.push(name);}saveAll();closeModal('modal-cat');renderIngCats();}
+function deleteCat(type,idx){if(!confirm('Xoá danh mục này?')) return;if(type==='ing'){ingCats.splice(idx,1);saveAll();renderIngCats();}else{prodCats.splice(idx,1);saveAll();}}
+
+// ==========================================
+//  POPULATE HELPERS
+// ==========================================
+function populateCatFilter(selectId,catsKey){
+  const sel=document.getElementById(selectId);if(!sel)return;
+  const cur=sel.value;
+  const cats=catsKey==='ingCats'?ingCats:prodCats;
+  const html='<option value="">Tất cả danh mục</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.innerHTML=html;sel.value=cur;
+}
+
+function populateCatSel(selectId,catsKey){
+  const sel=document.getElementById(selectId);if(!sel)return;
+  const cats=catsKey==='ingCats'?ingCats:prodCats;
+  sel.innerHTML=cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function populateIngSelect(selectId, skipId, includeAll){
+  const sel=document.getElementById(selectId);if(!sel)return;
+  const list=includeAll?ingredients:ingredients.filter(i=>i.type==='raw');
+  sel.innerHTML='<option value="">-- Chọn nguyên liệu --</option>'+list.filter(i=>!skipId||i.id!==skipId).map(i=>`<option value="${i.id}">${i.name} (${i.unit})</option>`).join('');
+}
+
+// ==========================================
+//  BACKUP
+// ==========================================
+function exportBackup(){
+  const data={ingredients,imports,exportsData,products,orders,ingCats,prodCats,nextIds,settings};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fnb_backup_'+today()+'.json';a.click();
+}
+function importBackup(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(d.ingredients){ingredients=d.ingredients;imports=d.imports||[];exportsData=d.exportsData||[];products=d.products||[];orders=d.orders||[];ingCats=d.ingCats||DEFAULT_ING_CATS;prodCats=d.prodCats||DEFAULT_PROD_CATS;nextIds=d.nextIds||nextIds;settings=d.settings||settings;saveAll();alert('✅ Khôi phục thành công!');showPage('dashboard',document.querySelector('.nav-item'));}else{alert('File backup không hợp lệ');}}catch{alert('Lỗi đọc file backup');}};
+  r.readAsText(f);
+}
+function clearAll(){if(!confirm('⚠️ Xoá toàn bộ dữ liệu? Không thể hoàn tác!')) return;DB.clear();location.reload();}
+
+// ==========================================
+//  INIT
+// ==========================================
+async function init(){
+  // Show loading state
+  const pl = document.getElementById('page-title');
+  if(pl) pl.textContent = '☁️ Đang đồng bộ...';
+  document.getElementById('topbar-btn').style.visibility = 'hidden';
+
+  // Load from cloud & re-hydrate live vars from localStorage
+  const loaded = await _loadCloud();
+
+  // Re-read variables from localStorage (now updated by cloud)
+  ingredients = DB.load('ing', DEFAULT_INGREDIENTS);
+  imports     = DB.load('imports', DEFAULT_IMPORTS);
+  exportsData = DB.load('exports', DEFAULT_EXPORTS);
+  products    = DB.load('products', DEFAULT_PRODUCTS);
+  orders      = DB.load('orders', DEFAULT_ORDERS);
+  ingCats     = DB.load('ingCats', DEFAULT_ING_CATS);
+  prodCats    = DB.load('prodCats', DEFAULT_PROD_CATS);
+  nextIds     = DB.load('nextIds', {ing:23,imp:17,exp:12,ord:20});
+  settings    = DB.load('settings', {storeName:'Tạp Hóa Uni',storeSub:'Trứng ngâm siêu ngon',logo:'',accent:'#c8a84b',sidebar:'#111c14'});
+
+  if(pl) pl.textContent = 'Tổng quan';
+  document.getElementById('topbar-btn').style.visibility = '';
+
+  document.getElementById('page-date').textContent='Hôm nay: '+new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  applyBranding();
+  applyAccent(settings.accent||'#c8a84b');
+  applySidebar(settings.sidebar||'#111c14');
+  const cm=curMonth();
+  document.getElementById('imp-month-filter').value=cm;
+  document.getElementById('exp-month-filter').value=cm;
+  renderDashboard();
+
+  // Toast notification
+  if(loaded){
+    const cs = document.getElementById('cloud-status');
+    if(cs){ cs.textContent='● Cloud'; cs.style.color='#2d7a4e'; }
+    setTimeout(()=>{ if(typeof toast==='function') toast('☁️ Đã đồng bộ từ cloud','ok'); },300);
+  } else {
+    const cs = document.getElementById('cloud-status');
+    if(cs){ cs.textContent='● Local'; cs.style.color='#c97306'; }
+  }
+}
+init();
+</script>
+</body>
+</html>
